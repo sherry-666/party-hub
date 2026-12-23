@@ -1,0 +1,344 @@
+.spy-container {
+  --room-accent: var(--primary);
+  --room-accent-rgb: 99, 102, 241;
+  flex: 1;
+  padding: 10px 30px 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.spy-container.music {
+  --room-accent: var(--secondary);
+  --room-accent-rgb: 236, 72, 153;
+}
+
+.game-nav {
+  width: 100%;
+  max-width: 1200px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.game-nav .btn { white-space: nowrap; }
+
+.user-profile,
+.game-badge {
+  padding: 8px 16px;
+  font-weight: 600;
+  border-radius: 50px;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.user-profile {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.game-badge {
+  background: rgba(236, 72, 153, 0.15);
+  border-color: rgba(236, 72, 153, 0.3);
+}
+
+.connection-banner {
+  padding: 8px 20px;
+  border-radius: 50px;
+  font-size: 0.9rem;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  /* Invisible for the moment a normal page load takes to connect */
+  animation: banner-in 0.3s ease-out 0.8s both;
+}
+
+@keyframes banner-in { from { opacity: 0; } to { opacity: 1; } }
+
+.game-layout { width: 100%; max-width: 800px; padding: 20px; }
+
+/* --- Name / menu / join --- */
+
+.setup-card {
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  text-align: center;
+}
+
+.setup-icon { font-size: 4rem; }
+
+.game-input {
+  width: 100%;
+  max-width: 300px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--glass-border);
+  padding: 15px 20px;
+  border-radius: 12px;
+  color: white;
+  font-size: 1.2rem;
+  font-family: inherit;
+  text-align: center;
+}
+
+.game-input:focus {
+  outline: none;
+  border-color: var(--primary);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.code-input { letter-spacing: 10px; font-weight: 800; }
+
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 30px;
+}
+
+.menu-card {
+  padding: 40px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+  text-align: center;
+}
+
+.menu-card:hover {
+  transform: translateY(-10px);
+  border-color: var(--room-accent);
+  background: rgba(var(--room-accent-rgb), 0.1);
+}
+
+.menu-icon { font-size: 3.5rem; }
+
+.config-actions { display: flex; gap: 15px; margin-top: 20px; }
+.config-actions .btn { flex: 1; }
+
+/* --- Waiting room --- */
+
+.waiting-container { display: flex; flex-direction: column; gap: 30px; }
+
+.room-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 20px 40px;
+}
+
+.code-display span {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.code-display h3 {
+  font-size: 2.5rem;
+  letter-spacing: 5px;
+  color: var(--room-accent);
+}
+
+.player-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 15px;
+}
+
+.player-badge {
+  padding: 15px;
+  border-radius: 16px;
+  text-align: center;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.player-badge.me {
+  border-color: var(--secondary);
+  background: rgba(236, 72, 153, 0.1);
+}
+
+.player-badge.disconnected {
+  opacity: 0.6;
+  filter: grayscale(0.8);
+  border: 1px dashed var(--error);
+}
+
+.disconnect-status {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.75rem;
+  color: var(--error);
+  font-weight: 700;
+}
+
+.host-config-section {
+  padding: 20px;
+  border: 1px solid rgba(var(--room-accent-rgb), 0.3);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.host-config-section h4 {
+  margin-bottom: 15px;
+  color: var(--room-accent);
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.config-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 20px;
+}
+
+.config-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.config-item label { font-size: 0.85rem; color: var(--text-muted); font-weight: 600; }
+.config-item.config-toggle { margin-top: 18px; gap: 4px; }
+.config-hint { font-size: 0.75rem; color: var(--text-muted); opacity: 0.8; }
+
+.toggle-inline {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.toggle-inline label { flex: 1; cursor: pointer; }
+.toggle-inline input { width: 18px; height: 18px; accent-color: var(--room-accent); cursor: pointer; }
+
+.counter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 5px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--glass-border);
+}
+
+.counter button {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: none;
+  background: var(--room-accent);
+  color: white;
+  cursor: pointer;
+  font-size: 1.2rem;
+  transition: transform 0.2s;
+}
+
+.counter button:hover:not(:disabled) { transform: scale(1.1); }
+.counter button:disabled { opacity: 0.3; cursor: not-allowed; }
+.counter span { font-weight: 700; min-width: 20px; text-align: center; }
+
+.room-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+  padding: 20px;
+}
+
+.waiting-msg {
+  font-style: italic;
+  text-align: center;
+  color: var(--text-muted);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+
+.btn-lg { padding: 16px 40px; font-size: 1.1rem; }
+.btn-sm { padding: 6px 12px; font-size: 0.8rem; }
+
+/* --- In game --- */
+
+.ingame-container { display: flex; flex-direction: column; gap: 20px; }
+
+.spectator-note { padding: 30px; text-align: center; color: var(--text-muted); }
+
+.voting-section { padding: 25px; }
+.voting-section h4 { color: var(--room-accent); }
+.voting-section .waiting-msg { margin-top: 15px; }
+.voting-list { margin-top: 15px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+
+.voting-list .player-badge,
+.final-reveal .player-badge {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.voting-list .btn { white-space: nowrap; flex-shrink: 0; }
+.player-badge.my-vote { background: rgba(79, 70, 229, 0.3); }
+.player-badge.eliminated { opacity: 0.5; }
+.player-badge.eliminated .name { text-decoration: line-through; }
+.eliminated-tag { color: var(--error); margin-left: 5px; }
+.voter-name { text-align: left; }
+.eliminated-name { color: var(--error); font-size: 1.5em; }
+
+.room-header.winner { justify-content: center; text-align: center; }
+.winner h2 { font-size: 2em; color: #10b981; }
+.winner.spies h2 { color: var(--error); }
+
+.final-reveal { padding: 25px; display: flex; flex-direction: column; gap: 10px; }
+.final-reveal h3 { margin-bottom: 5px; }
+.reveal { text-align: right; font-size: 0.85em; color: rgba(255, 255, 255, 0.7); }
+.reveal strong { font-size: 1.15em; color: #10b981; }
+.reveal strong.spy { color: var(--error); }
+
+/* --- Modals --- */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(15, 23, 42, 0.7);
+  backdrop-filter: blur(8px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.modal-content {
+  width: 100%;
+  max-width: 400px;
+  padding: 30px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.modal-content h3 { color: var(--room-accent, var(--primary)); }
+.modal-content p { color: var(--text-muted); line-height: 1.5; }
+.modal-actions { display: flex; gap: 12px; justify-content: center; }
+.modal-actions .btn { min-width: 100px; }
+
+@media (max-width: 640px) {
+  .spy-container { padding: 0 14px 20px; }
+  .game-layout { padding: 10px 0; }
+  .game-nav .btn { padding: 10px 14px; }
+  .user-profile, .game-badge { padding: 8px 12px; font-size: 0.8rem; }
+  .room-header { padding: 20px; }
+  .menu-card, .setup-card { padding: 30px 20px; }
+}

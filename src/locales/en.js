@@ -5,6 +5,7 @@ const en = {
     back: 'Back',
     notice: 'Notice',
     error: 'Error',
+    siteTitle: 'Party Hub',
   },
 
   toggle: {
@@ -34,6 +35,8 @@ const en = {
       exit: '← Exit Game',
     },
 
+    connecting: 'Connection lost, reconnecting…',
+
     name: {
       heading: 'Enter your nickname',
       placeholder: 'e.g., Alex',
@@ -46,15 +49,6 @@ const en = {
       joinDesc: 'Enter an existing game with a room code',
     },
 
-    config: {
-      heading: 'Game Settings',
-      totalPlayers: 'Players: {count}',
-      spyCount: 'Spies: {count}',
-      whiteboardCount: 'Blanks: {count}',
-      surpriseMode: 'Surprise Mode',
-      createRoom: 'Create Room',
-    },
-
     join: {
       heading: 'Enter Room Code',
       placeholder: '4-letter code',
@@ -64,15 +58,16 @@ const en = {
     waiting: {
       roomCodeLabel: 'Room Code',
       playersJoined: '{count} player(s) joined',
-      welcomeBack: 'Welcome back!',
       configHeading: 'Game Settings',
       spy: 'Spies: {count}',
       whiteboard: 'Blanks: {count}',
+      autoRoles: 'Match player count',
+      autoRolesHint: '1 spy per 4 players, plus 1 blank from 6 players up.',
       surpriseMode: 'Surprise Mode',
+      surpriseHint: 'The spy gets no word, only the news that they are the spy.',
       wordbankButton: 'Word Bank ({selected}/{total} selected)',
       startGame: 'Start Game ({count}/3+)',
       leaveRoom: 'Leave Room',
-      leaveRoomAlt: 'Leave Room',
       waitingHost: 'Waiting for host to start...',
       leaveConfirm: 'Are you sure you want to leave the room?',
       reconnectTimer: '{seconds}s',
@@ -91,7 +86,7 @@ const en = {
     game: {
       heading: 'In Game',
       alive: 'Alive: {alive}/{total}',
-      blindSpy: '(Blind Spy)',
+      blindSpy: 'You are the spy (no word)',
       whiteboardWord: 'None (Blank)',
       scratchHint: 'Hold and swipe up to reveal your word',
       voteHeading: 'Vote to eliminate a player',
@@ -104,9 +99,9 @@ const en = {
       roundOverTitle: 'Round Results',
       eliminatedSuffix: 'received the most votes and was eliminated!',
       revealRole: 'Their role was: {role}',
-      noElimination: 'No one was eliminated this round!',
       nextRound: 'Start Next Round',
       waitingNextRound: 'Waiting for host to start the next round...',
+      spectating: 'This game has already started. You are in for the next one.',
     },
 
     over: {
@@ -114,7 +109,8 @@ const en = {
       civiliansWin: 'The Civilians Win!',
       finalReveal: 'Final Roles Revealed',
       wordLabel: 'Word: {word}',
-      noWord: 'None',
+      noWord: 'Word: none',
+      left: '(left)',
       playAgain: 'Play Again',
       waitingHost: 'Game over. Waiting for host to start a new round...',
     },
@@ -126,8 +122,32 @@ const en = {
     },
   },
 
+  music: {
+    badge: 'Music',
+    surpriseHint: 'The spy gets no song, only the news that they are the spy.',
+    pressToListen: '🎧 Press to listen to your song',
+    playing: '♪ Playing...',
+    paused: '⏸ Paused',
+    play: 'Play',
+    pause: 'Pause',
+    privateNote: 'Only you can hear this — listen carefully!',
+    replayNote: 'You can replay anytime',
+    blank: 'You are the blank: no song this game.',
+    blindSpy: 'You are the spy: no song this game.',
+    blankNote: 'Listen to others talk about their song.',
+    songLabel: '🎵 {word}',
+    noSong: '🔇 No song',
+  },
+
+  notFound: {
+    heading: 'This page does not exist',
+    home: 'Back to home',
+  },
+
   errors: {
-    roomNotFound: 'Room code not found',
+    roomNotFound: 'Room not found, or it has been closed',
+    wrongGameMode: 'That room belongs to the other edition of Who is the Spy. Pick it on the home page and join from there.',
+    sessionReplaced: 'You opened this room in another tab. Please continue there.',
     unknown: 'An unknown error occurred',
   },
 };

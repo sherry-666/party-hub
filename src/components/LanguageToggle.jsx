@@ -26,10 +26,8 @@ const LanguageToggle = () => {
 
       <style dangerouslySetInnerHTML={{ __html: `
         .lang-toggle {
-          position: fixed;
-          top: 20px;
-          right: 20px;
-          z-index: 1500;
+          align-self: flex-end; /* A row of its own, so it can never cover page content */
+          margin: 14px 20px 0;
           display: flex;
           align-items: center;
           gap: 4px;
@@ -75,8 +73,7 @@ const LanguageToggle = () => {
 
         @media (max-width: 640px) {
           .lang-toggle {
-            top: 14px;
-            right: 14px;
+            margin: 10px 14px 0;
             padding: 4px 8px;
           }
           .lang-toggle-btn {

@@ -1397,6 +1397,7 @@
     {
       "language": "zh",
       "name": "限制级",
+      "adult": true,
       "description": "18+禁忌类，包装、触感相似，挑战尴尬极限。",
       "words": [
         [
@@ -5263,6 +5264,7 @@
     {
       "language": "en",
       "name": "Adults Only",
+      "adult": true,
       "description": "Edgy 18+ pairs with similar feel and packaging. Awkward laughs guaranteed.",
       "words": [
         [

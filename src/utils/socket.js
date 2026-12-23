@@ -1,23 +1,14 @@
 import { io } from 'socket.io-client';
 
-const isProduction = import.meta.env.PROD;
-const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || (isProduction ? window.location.origin : 'http://localhost:3002');
+// In development the server runs next to Vite, on whichever host the page was
+// opened from (localhost, or a LAN address when testing with phones).
+const SOCKET_URL = import.meta.env.VITE_SOCKET_URL
+  || (import.meta.env.PROD ? window.location.origin : `http://${window.location.hostname}:3002`);
 
 export const socket = io(SOCKET_URL, {
   autoConnect: false,
   reconnection: true,
-  reconnectionAttempts: 10,
+  reconnectionAttempts: Infinity, // A phone can be locked for longer than any fixed limit
   reconnectionDelay: 1000,
+  reconnectionDelayMax: 3000,
 });
-
-export const connectSocket = () => {
-  if (!socket.connected) {
-    socket.connect();
-  }
-};
-
-export const disconnectSocket = () => {
-  if (socket.connected) {
-    socket.disconnect();
-  }
-};

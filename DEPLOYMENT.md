@@ -25,3 +25,4 @@ This project is now configured as a **single, unified service** where the Node.j
     1. `npm run build` (root)
     2. `npm start` (root)
     3. Access the app on the server's port (3002).
+- **Tests**: `npm test` (root) plays whole games against a real server on a random port.

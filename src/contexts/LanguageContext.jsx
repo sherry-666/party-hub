@@ -32,6 +32,7 @@ export const LanguageProvider = ({ children }) => {
 
   useEffect(() => {
     document.documentElement.lang = lang === 'en' ? 'en' : 'zh';
+    document.title = DICTS[lang].common.siteTitle;
   }, [lang]);
 
   const setLang = useCallback((next) => {

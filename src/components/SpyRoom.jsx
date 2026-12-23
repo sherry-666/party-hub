@@ -34,7 +34,7 @@ const OfflineStatus = ({ timeoutAt }) => {
   return <span className="disconnect-status">🔌 {t('spy.waiting.reconnectTimer', { seconds })}</span>;
 };
 
-const NameInput = ({ icon, onConfirm }) => {
+export const NameInput = ({ icon, onConfirm }) => {
   const { t } = useTranslation();
   const [name, setName] = useState('');
   const submit = (e) => {
@@ -58,7 +58,7 @@ const NameInput = ({ icon, onConfirm }) => {
   );
 };
 
-const Menu = ({ onHost, onJoin }) => {
+export const Menu = ({ onHost, onJoin }) => {
   const { t } = useTranslation();
   return (
     <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="menu-grid">
@@ -76,7 +76,7 @@ const Menu = ({ onHost, onJoin }) => {
   );
 };
 
-const JoinInput = ({ onBack, onJoin }) => {
+export const JoinInput = ({ onBack, onJoin }) => {
   const { t } = useTranslation();
   const [code, setCode] = useState('');
   const submit = (e) => {

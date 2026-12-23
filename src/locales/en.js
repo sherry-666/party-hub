@@ -163,6 +163,7 @@ const en = {
       instruction: 'Go to the spot you all agreed on, such as next to the light switch. Tap the button, then press the screen against the wall.',
       button: 'Ready',
       again: 'Line up again',
+      lost: 'Your phone lost track of the room, so the paint is out of place. Please touch the wall once more.',
     },
     touch: {
       heading: 'Press the screen against the wall',

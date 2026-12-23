@@ -156,6 +156,7 @@ const PaintRoom = ({ user, room, connected, painting, send, onLeave }) => {
   const [isScanned, setIsScanned] = useState(false);
   const [isScanSlow, setIsScanSlow] = useState(false);
   const [touchFrame, setTouchFrame] = useState(null); // The wall in this phone's own coordinates
+  const [wasAligned, setWasAligned] = useState(false); // To explain why the wall has to be touched again
   const [touching, setTouching] = useState(null); // null | 'ALIGN' | 'DRIFT'
   const [corner, setCorner] = useState(null); // First corner of the area being chosen
   const [isFraming, setIsFraming] = useState(false);
@@ -180,6 +181,7 @@ const PaintRoom = ({ user, room, connected, painting, send, onLeave }) => {
     setIsScanned(false);
     setTouching(null);
     setTouchFrame(null);
+    setWasAligned(false);
   };
   const isMounted = useRef(true);
   useEffect(() => {
@@ -197,10 +199,14 @@ const PaintRoom = ({ user, room, connected, painting, send, onLeave }) => {
     setTouching(null);
     if (purpose === 'DRIFT' && before) send('report', { drift: measureDrift(matchReference(before, reference), after) });
     setTouchFrame(after); // Measuring the drift also corrects it
+    setWasAligned(true);
     send('aligned', { touchHeight: after.origin.y });
   };
 
   const onFrame = (pose) => {
+    // The engine started over with new coordinates (they jump by tens of
+    // centimetres), so where the wall was no longer means anything.
+    if (!pose.isTracking && pose.reason === 'INITIALIZING' && current.current.touchFrame) setTouchFrame(null);
     const frame = frameRef.current;
     const aim = frame && aimAtWall(frame, pose.position, pose.quaternion);
     live.current = { isTracking: pose.isTracking, reason: pose.reason, aim };
@@ -348,6 +354,7 @@ const PaintRoom = ({ user, room, connected, painting, send, onLeave }) => {
       return (
         <div className="paint-sheet glass-card">
           <h3>{t('paint.align.heading')}</h3>
+          {wasAligned && <p className="paint-error">{t('paint.align.lost')}</p>}
           <p>{t('paint.align.instruction')}</p>
           <button className="btn btn-primary" onClick={() => startTouch('ALIGN')}>{t('paint.align.button')}</button>
         </div>

@@ -1,7 +1,9 @@
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
+import { readdirSync } from 'node:fs';
 import { io } from 'socket.io-client';
 import gameServer from '../server/gameServer.js';
+import musicPairs from '../server/music_pairs.json' with { type: 'json' };
 
 const { createGameServer, resolveRoleCounts, shuffle } = gameServer;
 
@@ -316,6 +318,12 @@ test('music players get a real audio file', async () => {
   const urls = new Set(ctx.players.map(p => p.state.game.myCard.audioUrl));
   assert.equal(urls.size, 2);
   urls.forEach(u => assert.match(u, /^\/audio\/music-spy\/.+\.mp3$/));
+});
+
+test('the song list and the audio folder hold the same songs', () => {
+  const onDisk = readdirSync(new URL('../public/audio/music-spy/', import.meta.url)).sort();
+  assert.deepEqual(musicPairs.songs.map(s => s.file).sort(), onDisk);
+  assert.equal(new Set(musicPairs.songs.map(s => s.title)).size, musicPairs.songs.length);
 });
 
 test('role counts follow the number of players until the host picks', async () => {

@@ -8,6 +8,7 @@ const wordsData = require('../src/assets/spy/words_comprehensive.json');
 const musicPairsData = require('./music_pairs.json');
 const { isObject, isId, clamp, parseUser, generateRoomCode } = require('./common');
 const { attachPaintGame } = require('./paintGame');
+const { attachDrawGame } = require('./drawGame');
 
 const DIST_DIR = path.join(__dirname, '../dist');
 const AUDIO_BASE_PATH = '/audio/music-spy/';
@@ -106,6 +107,7 @@ const createGameServer = ({
   disconnectGraceMs = 120000, // How long a dropped player keeps their seat
   emptyRoomTtlMs = 120000,
   paint = {}, // Overrides for the wall painting game, see attachPaintGame
+  draw = {}, // Overrides for Draw & Guess, see attachDrawGame
   log = console.log
 } = {}) => {
   const app = express();
@@ -443,8 +445,9 @@ const createGameServer = ({
   });
 
   const paintRooms = attachPaintGame(io.of('/paint'), { disconnectGraceMs, log, ...paint });
+  const drawRooms = attachDrawGame(io.of('/draw'), { disconnectGraceMs, log, ...draw });
 
-  return { app, server, io, rooms, paintRooms };
+  return { app, server, io, rooms, paintRooms, drawRooms };
 };
 
 module.exports = { createGameServer, resolveRoleCounts, shuffle };

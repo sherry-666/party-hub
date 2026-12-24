@@ -66,7 +66,6 @@ const Home = () => {
           description={t('home.drawDesc')}
           icon="🎨"
           path="/draw"
-          comingSoon={true}
         />
       </main>
 

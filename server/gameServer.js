@@ -9,6 +9,7 @@ const musicPairsData = require('./music_pairs.json');
 const { isObject, isId, clamp, shuffle, parseUser, generateRoomCode } = require('./common');
 const { attachHuntGame } = require('./huntGame');
 const { attachPaintGame } = require('./paintGame');
+const { attachDrawGame } = require('./drawGame');
 
 const DIST_DIR = path.join(__dirname, '../dist');
 const AUDIO_BASE_PATH = '/audio/music-spy/';
@@ -95,8 +96,9 @@ const drawCards = (gameType, settings) => {
 const createGameServer = ({
   disconnectGraceMs = 120000, // How long a dropped player keeps their seat
   emptyRoomTtlMs = 120000,
-  hunt = {}, // Overrides for the scavenger hunt, see attachHuntGame
+  hunt = {}, // Overrides for the color hunt, see attachHuntGame
   paint = {}, // The same for the wall painting game, see attachPaintGame
+  draw = {}, // The same for Draw & Guess, see attachDrawGame
   log = console.log
 } = {}) => {
   const app = express();
@@ -435,8 +437,9 @@ const createGameServer = ({
 
   const huntRooms = attachHuntGame(io.of('/hunt'), { disconnectGraceMs, log, ...hunt });
   const paintRooms = attachPaintGame(io.of('/paint'), { disconnectGraceMs, log, ...paint });
+  const drawRooms = attachDrawGame(io.of('/draw'), { disconnectGraceMs, log, ...draw });
 
-  return { app, server, io, rooms, huntRooms, paintRooms };
+  return { app, server, io, rooms, huntRooms, paintRooms, drawRooms };
 };
 
 module.exports = { createGameServer, resolveRoleCounts, shuffle };

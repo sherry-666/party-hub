@@ -1,0 +1,86 @@
+{
+  "zh": {
+    "food": [
+      ["西瓜", "苹果", "香蕉", "葡萄", "草莓", "鸡蛋", "面包", "蛋糕", "冰淇淋/冰激凌", "汉堡/汉堡包", "薯条", "披萨/比萨", "棒棒糖", "胡萝卜", "玉米", "菠萝/凤梨"],
+      ["火锅", "饺子/水饺", "寿司", "粽子", "月饼", "烤鸭/北京烤鸭", "包子", "煎饼", "奶茶/珍珠奶茶", "爆米花", "方便面/泡面", "糖葫芦/冰糖葫芦", "小龙虾", "羊肉串/烤串", "汤圆", "豆浆油条"],
+      ["麻婆豆腐", "番茄炒蛋/西红柿炒鸡蛋/西红柿炒蛋", "过桥米线", "佛跳墙", "回锅肉", "臭豆腐", "老婆饼", "蚂蚁上树", "夫妻肺片", "狮子头", "宫保鸡丁", "螺蛳粉", "满汉全席", "叫花鸡", "鱼香肉丝", "酸辣粉"]
+    ],
+    "animals": [
+      ["小猫/猫/猫咪", "小狗/狗", "兔子", "大象", "乌龟", "长颈鹿", "蝴蝶", "金鱼", "蜗牛", "企鹅", "小鸡", "老虎", "毛毛虫", "螃蟹", "蜘蛛", "鸭子"],
+      ["熊猫/大熊猫", "斑马", "章鱼", "袋鼠", "骆驼", "孔雀", "刺猬", "猫头鹰", "蝙蝠", "海豚", "河马", "蜻蜓", "恐龙", "狐狸", "松鼠", "鳄鱼"],
+      ["变色龙", "食蚁兽", "树懒", "海马", "寄居蟹", "啄木鸟", "穿山甲", "北极熊", "螳螂", "鸵鸟", "水母", "火烈鸟", "犀牛", "蟑螂", "萤火虫", "鸭嘴兽"]
+    ],
+    "life": [
+      ["雨伞", "眼镜", "牙刷", "手机", "雪人", "电视/电视机", "剪刀", "台灯", "风筝", "气球", "椅子", "钥匙", "书包", "时钟/钟表", "袜子", "帽子"],
+      ["堵车/塞车", "洗澡", "电梯", "吹风机", "洗衣机", "仙人掌", "红绿灯", "快递", "剪头发/理发", "充电宝", "自拍", "婚礼/结婚", "停电", "垃圾桶", "耳机", "照镜子"],
+      ["减肥", "失眠", "迟到", "网购", "相亲", "广场舞", "排队", "打喷嚏", "搬家", "做梦", "断网", "起床气", "双十一", "低头族", "拖延症", "加班"]
+    ],
+    "idioms": [
+      ["守株待兔", "一箭双雕", "鸡飞蛋打", "九牛一毛", "水滴石穿/滴水穿石", "虎头蛇尾", "火上浇油", "雪中送炭", "鹤立鸡群", "井底之蛙", "三头六臂", "如鱼得水", "开门见山", "落叶归根", "一手遮天", "大海捞针/海底捞针"],
+      ["对牛弹琴", "亡羊补牢", "掩耳盗铃", "狐假虎威", "杯弓蛇影", "望梅止渴", "刻舟求剑", "愚公移山", "打草惊蛇", "胸有成竹", "鸡犬不宁", "龙飞凤舞", "锦上添花", "画龙点睛", "狼吞虎咽", "抱头鼠窜"],
+      ["画蛇添足", "叶公好龙", "南辕北辙", "黔驴技穷", "盲人摸象", "拔苗助长/揠苗助长", "塞翁失马", "鹬蚌相争", "纸上谈兵", "卧薪尝胆", "指鹿为马", "怒发冲冠", "七上八下", "朝三暮四", "囫囵吞枣", "画饼充饥"]
+    ],
+    "jobs": [
+      ["医生", "厨师", "警察", "老师/教师", "消防员", "歌手", "画家", "农民", "司机", "护士", "宇航员/航天员", "渔夫/渔民", "模特", "魔术师", "理发师", "牙医"],
+      ["飞行员", "摄影师", "外卖员/外卖小哥", "服务员", "舞蹈演员/舞者/舞蹈家", "邮递员/快递员", "建筑工人", "空姐", "裁判", "保安", "清洁工/环卫工人", "程序员", "指挥家", "裁缝", "木匠", "记者"],
+      ["律师", "主播", "导演", "翻译", "会计", "侦探", "考古学家", "心理医生", "兽医", "保镖", "法官", "科学家", "算命先生", "推销员", "驯兽师", "健身教练"]
+    ],
+    "movies": [
+      ["狮子王", "海底总动员", "冰雪奇缘", "蜘蛛侠", "功夫熊猫", "泰坦尼克号", "白雪公主", "玩具总动员", "疯狂动物城", "小黄人", "哪吒", "超人", "愤怒的小鸟", "蝙蝠侠", "灰姑娘", "人鱼公主/小美人鱼"],
+      ["哈利波特", "变形金刚", "侏罗纪公园", "飞屋环游记", "钢铁侠", "大白鲨", "美女与野兽", "千与千寻", "寻梦环游记", "加勒比海盗", "流浪地球", "西游记", "龙猫", "机器人总动员", "金刚", "木乃伊"],
+      ["盗梦空间", "星际穿越", "饥饿游戏", "唐人街探案", "少林足球", "黑客帝国", "让子弹飞", "楚门的世界", "指环王/魔戒", "卧虎藏龙", "我不是药神", "阿凡达", "美国队长", "夺宝奇兵", "速度与激情", "釜山行"]
+    ],
+    "sports": [
+      ["足球/踢足球", "篮球/打篮球", "游泳", "跑步", "乒乓球/打乒乓球", "滑雪", "跳绳", "拔河", "羽毛球/打羽毛球", "网球/打网球", "骑自行车/骑车/自行车", "排球/打排球", "拳击", "滑冰/溜冰", "钓鱼", "跳高"],
+      ["举重", "射箭", "冲浪", "滑板", "瑜伽", "跳水", "保龄球", "高尔夫/高尔夫球", "马拉松", "体操", "棒球", "攀岩", "跳伞", "骑马/马术", "接力赛/接力跑", "太极拳/太极"],
+      ["花样滑冰", "铅球/扔铅球", "击剑", "跨栏", "撑杆跳/撑竿跳", "铁人三项", "冰壶", "相扑", "赛龙舟/划龙舟", "俯卧撑", "仰卧起坐", "引体向上", "蹦极", "标枪/扔标枪", "柔道", "平衡木"]
+    ],
+    "places": [
+      ["学校", "医院", "海滩/沙滩/海边", "动物园", "机场", "公园", "厕所/卫生间/洗手间", "沙漠", "火车站", "城堡", "农场", "月球/月亮", "游乐园/游乐场", "火山", "长城/万里长城", "北极"],
+      ["金字塔", "埃菲尔铁塔/巴黎铁塔", "超市", "电影院", "加油站", "图书馆", "健身房", "天安门", "游泳池/泳池", "停车场", "教堂", "地铁站", "东方明珠", "理发店", "银行", "瀑布"],
+      ["自由女神像/自由女神", "比萨斜塔", "故宫", "威尼斯", "富士山", "迪士尼/迪士尼乐园", "南极", "桂林", "布达拉宫", "悉尼歌剧院", "十字路口", "夜市", "网吧", "空间站/太空站", "罗马斗兽场/斗兽场", "兵马俑"]
+    ]
+  },
+  "en": {
+    "food": [
+      ["apple", "banana", "pizza", "egg", "ice cream", "cake", "carrot", "strawberry", "hamburger/burger", "cheese", "bread", "cookie", "watermelon", "corn", "lollipop", "grapes"],
+      ["sushi", "popcorn", "spaghetti", "hot dog", "pineapple", "sandwich", "pancake", "doughnut/donut", "taco", "milkshake", "bubble tea", "french fries/fries", "cupcake", "steak", "soup", "barbecue/bbq"],
+      ["fortune cookie", "lasagna", "gingerbread man", "apple pie", "scrambled eggs", "guacamole", "garlic bread", "fondue", "croissant", "cotton candy", "fish and chips", "meatball", "chopsticks", "birthday cake", "leftovers", "energy drink"]
+    ],
+    "animals": [
+      ["cat", "dog", "fish", "elephant", "rabbit/bunny", "snake", "turtle/tortoise", "butterfly", "spider", "snail", "duck", "bee", "crab", "giraffe", "penguin", "lion"],
+      ["octopus", "kangaroo", "zebra", "owl", "bat", "camel", "dolphin", "hedgehog", "peacock", "dinosaur", "squirrel", "crocodile/alligator", "panda", "flamingo", "jellyfish", "ladybug/ladybird"],
+      ["chameleon", "seahorse", "sloth", "anteater", "hermit crab", "woodpecker", "praying mantis/mantis", "platypus", "polar bear", "skunk", "hamster", "caterpillar", "scorpion", "beaver", "rhinoceros/rhino", "ostrich"]
+    ],
+    "life": [
+      ["umbrella", "glasses", "toothbrush", "phone", "chair", "key", "clock", "scissors", "lamp", "balloon", "sock", "hat", "kite", "snowman", "television/tv", "rainbow"],
+      ["elevator/lift", "hair dryer", "washing machine", "cactus", "traffic light", "headphones", "selfie", "wedding", "haircut", "trash can/garbage can/bin", "shower", "backpack", "vacuum cleaner/vacuum", "alarm clock", "mirror", "remote control/remote"],
+      ["traffic jam", "insomnia", "blackout/power cut", "sneeze", "online shopping", "moving day", "daydream", "diet", "hiccups", "procrastination", "blind date", "waiting in line/queue", "homework", "overtime", "nightmare", "jet lag"]
+    ],
+    "idioms": [
+      ["piece of cake", "couch potato", "raining cats and dogs", "night owl", "early bird", "hot potato", "busy bee", "cold feet", "butterflies in my stomach", "big fish", "black sheep", "bookworm", "broken heart", "sleep like a log", "time flies", "sweet tooth"],
+      ["spill the beans", "break a leg", "elephant in the room", "cry over spilled milk", "let the cat out of the bag", "head in the clouds", "when pigs fly", "ants in your pants", "bull in a china shop", "fish out of water", "wolf in sheep's clothing", "bite the bullet", "walking on eggshells", "cat got your tongue", "all ears", "eat your words"],
+      ["burn the midnight oil", "barking up the wrong tree", "kill two birds with one stone", "under the weather", "cut corners", "hit the nail on the head", "the last straw", "skeleton in the closet", "on thin ice", "pull your leg/pull my leg", "needle in a haystack", "green with envy", "tip of the iceberg", "bury the hatchet", "once in a blue moon", "hold your horses"]
+    ],
+    "jobs": [
+      ["doctor", "teacher", "chef/cook", "police officer/policeman/police/cop", "firefighter/fireman", "farmer", "singer", "nurse", "astronaut", "pilot", "painter/artist", "magician", "dentist", "clown", "dancer", "fisherman"],
+      ["photographer", "mail carrier/mailman/postman", "waiter/waitress", "lifeguard", "hairdresser/barber", "carpenter", "builder/construction worker", "judge", "scientist", "baker", "plumber", "bus driver", "soldier", "gardener", "orchestra conductor/conductor", "security guard"],
+      ["lawyer", "detective", "archaeologist", "translator", "accountant", "programmer", "fashion designer", "movie director/director", "veterinarian/vet", "fortune teller", "bodyguard", "flight attendant", "personal trainer", "news anchor", "lumberjack", "real estate agent/realtor"]
+    ],
+    "movies": [
+      ["The Lion King", "Finding Nemo", "Frozen", "Spider-Man", "Toy Story", "Titanic", "Batman", "Superman", "Snow White", "Cinderella", "Shrek", "Jaws", "Kung Fu Panda", "Minions", "Peter Pan", "Pinocchio"],
+      ["Harry Potter", "Jurassic Park", "Star Wars", "Iron Man", "King Kong", "Aladdin", "Beauty and the Beast", "Ratatouille", "Ghostbusters", "Transformers", "Home Alone", "Pirates of the Caribbean", "Monsters Inc", "Zootopia", "The Little Mermaid", "Moana"],
+      ["Inception", "The Matrix", "Forrest Gump", "The Hunger Games", "Indiana Jones", "Avatar", "Back to the Future", "Interstellar", "The Lord of the Rings", "Black Panther", "Rocky", "Jumanji", "Night at the Museum", "Fast and Furious", "The Truman Show", "Mission Impossible"]
+    ],
+    "sports": [
+      ["soccer/football", "basketball", "swimming", "running", "tennis", "skiing", "baseball", "boxing", "fishing", "cycling/biking", "golf", "volleyball", "ice skating/skating", "bowling", "jump rope/skipping rope", "table tennis/ping pong"],
+      ["surfing", "archery", "skateboarding", "yoga", "diving", "weightlifting", "marathon", "gymnastics", "rock climbing/climbing", "skydiving", "horse riding/horseback riding", "relay race", "badminton", "karate", "ice hockey/hockey", "tug of war"],
+      ["figure skating", "fencing", "hurdles", "pole vault", "triathlon", "curling", "sumo wrestling/sumo", "dragon boat racing/dragon boat", "push-up", "sit-up", "pull-up", "bungee jumping", "javelin", "judo", "shot put", "bobsled"]
+    ],
+    "places": [
+      ["school", "hospital", "beach", "zoo", "airport", "park", "desert", "castle", "farm", "moon", "volcano", "island", "library", "bathroom/toilet", "train station", "north pole"],
+      ["pyramid", "Eiffel Tower", "supermarket/grocery store", "movie theater/cinema", "gas station/petrol station", "gym", "swimming pool/pool", "parking lot/car park", "amusement park/theme park", "church", "subway/metro/underground", "waterfall", "bank", "lighthouse", "stadium", "museum"],
+      ["Statue of Liberty", "Leaning Tower of Pisa", "Great Wall of China/great wall", "Venice", "Mount Everest", "Hawaii", "Sahara", "Antarctica/south pole", "Sydney Opera House", "Las Vegas", "crossroads/intersection", "space station", "Colosseum", "Hollywood", "Big Ben", "haunted house"]
+    ]
+  }
+}

@@ -16,3 +16,4 @@ const OPTIONS = {
 export const socket = io(SOCKET_URL, OPTIONS);
 export const huntSocket = io(`${SOCKET_URL}/hunt`, OPTIONS);
 export const paintSocket = io(`${SOCKET_URL}/paint`, OPTIONS);
+export const drawSocket = io(`${SOCKET_URL}/draw`, OPTIONS);

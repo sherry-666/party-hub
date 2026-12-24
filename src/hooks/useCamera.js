@@ -10,7 +10,7 @@ import { useWakeLock } from './useWakeLock';
 // the camera, such as { width: { ideal: 1920 } }. `isSwitching`: from one to the other.
 export const useCamera = ({ connected, send, load, size }) => {
   const videoRef = useRef(null);
-  const [camera, setCamera] = useState({ status: 'OFF' }); // OFF (errorCode) | STARTING (isSwitching) | ON (facing, close, loaded)
+  const [camera, setCamera] = useState({ status: 'OFF' }); // OFF (errorCode) | STARTING (isSwitching) | ON (facing, close, zoomTo, loaded)
   const isOn = camera.status === 'ON';
 
   const isMounted = useRef(true); // The room can be left while the phone still asks for permission
@@ -26,11 +26,11 @@ export const useCamera = ({ connected, send, load, size }) => {
     const onLost = () => setCamera({ status: 'OFF', errorCode: 'CAMERA' });
     const opening = openCamera(videoRef.current, { onLost, facing, size });
     try {
-      const [close, loaded] = await Promise.all([opening, load?.()]);
-      if (isMounted.current) setCamera({ status: 'ON', facing, close, loaded });
-      else close();
+      const [opened, loaded] = await Promise.all([opening, load?.()]);
+      if (isMounted.current) setCamera({ status: 'ON', facing, ...opened, loaded });
+      else opened.close();
     } catch (error) {
-      opening.then(close => close(), () => {}); // Only the rest could not be loaded
+      opening.then(opened => opened.close(), () => {}); // Only the rest could not be loaded
       setCamera({ status: 'OFF', errorCode: error.code || 'CAMERA' });
       send('progress', { step: `camera failed: ${error.code || error.message}` });
     }
@@ -50,6 +50,7 @@ export const useCamera = ({ connected, send, load, size }) => {
     isSwitching: camera.isSwitching === true,
     errorCode: camera.errorCode,
     loaded: camera.loaded,
+    zoomTo: camera.zoomTo, // See utils/camera.js
     start
   };
 };

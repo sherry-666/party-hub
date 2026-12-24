@@ -56,10 +56,11 @@ const connect = async (name) => {
     user: { userId: `id-${name}`, secret: `secret-${name}`, name }
   };
   client.of = who => client.state.players.find(p => p.name === who);
-  client.fire = (...faces) => {
+  client.fireWith = (weapon, ...faces) => {
     client.shots += 1;
-    socket.emit('hit', { shotId: client.shots, faces });
+    socket.emit('hit', { shotId: client.shots, weapon, faces });
   };
+  client.fire = (...faces) => client.fireWith('pistol', ...faces);
   socket.on('state', state => { client.state = state; client.states.push(state.phase); });
   socket.on('photos', list => list.forEach(({ id, photo }) => { client.photos[id] = photo; }));
   socket.on('selfie', ({ userId, photo }) => { client.selfies[userId] = photo; });
@@ -115,6 +116,22 @@ test('a hit is worth two points, being hit costs one, and both are told', async 
   assert.deepEqual([ann.gotHit, bob.gotHit, cat.gotHit], [['bob'], ['ann'], ['ann']]);
   assert.deepEqual(cat.photos, {}); // Not before the end
   assert.deepEqual(cat.state.hits, []);
+});
+
+test('every weapon has its points, and they stay when the host corrects who it was', async () => {
+  const ctx = await openRoom('ann', 'bob', 'cat');
+  const [ann, bob] = ctx.all;
+  await start(ctx);
+  WEAPONS.forEach(({ id }) => ann.fireWith(id, hitOn('bob')));
+  await until(() => bob.of('ann').hitCount === 4);
+  assert.deepEqual([bob.of('ann').score, bob.of('bob').score], [2 + 2 + 2 + 3, -4]);
+  await phase(ann, 'OVER');
+  const sniped = ann.state.hits.find(h => h.points === 3);
+  ann.socket.emit('assign', { hitId: sniped.id, targetId: 'id-cat' });
+  await until(() => bob.of('cat').score === -1);
+  assert.deepEqual([bob.of('ann').score, bob.of('bob').score], [9, -3]);
+  ann.socket.emit('assign', { hitId: sniped.id, targetId: null });
+  await until(() => bob.of('ann').score === 6);
 });
 
 test('at the end everyone sees all photos', async () => {
@@ -240,17 +257,21 @@ test('nothing but small JPEGs and descriptions of a face are taken', async () =>
   await start(ctx, 3);
   const { host: { socket, ...host } } = ctx;
   for (const photo of [undefined, null, 'data:image/jpeg;base64,/9j/', {}, [255, 216, 255], Buffer.from('<svg onload=alert(1)>'), Buffer.alloc(0), jpeg(1, 30000)]) {
-    socket.emit('hit', { shotId: 1, faces: [{ photo, face: faceOf(2) }] });
+    socket.emit('hit', { shotId: 1, weapon: 'smg', faces: [{ photo, face: faceOf(2) }] });
     socket.emit('selfie', { photo, faces: [faceOf(3)] });
   }
-  for (const payload of [undefined, {}, { shotId: 1, faces: 'x' }, { shotId: 1, faces: [null, 7] }, { shotId: {}, faces: [hitOn('bob')] }]) {
+  const faces = [hitOn('bob')];
+  for (const payload of [
+    undefined, {}, { shotId: 1, weapon: 'smg', faces: 'x' }, { shotId: 1, weapon: 'smg', faces: [null, 7] },
+    { shotId: {}, weapon: 'smg', faces }, { shotId: 1, faces }, { shotId: 1, weapon: 'toString', faces }
+  ]) {
     socket.emit('hit', payload);
     socket.emit('selfie', payload);
   }
   assert.deepEqual(ctx.room.hits, []);
   // A photo without a proper description is for the host to look at
   for (const face of [undefined, 'x', Buffer.alloc(5), Buffer.alloc(FACE_NUMBERS * 4), bytesOf(Array(FACE_NUMBERS).fill(NaN))]) {
-    socket.emit('hit', { shotId: 2, faces: [{ photo: jpeg(1), face }] });
+    socket.emit('hit', { shotId: 2, weapon: 'smg', faces: [{ photo: jpeg(1), face }] });
   }
   await until(() => ctx.room.hits.length === 5);
   assert.ok(ctx.room.hits.every(h => h.verdict === 'OPEN'));

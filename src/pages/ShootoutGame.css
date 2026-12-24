@@ -71,10 +71,6 @@
 .shoot-practice .btn { max-width: 27vw; padding: 8px; white-space: normal; }
 .shoot-practice .shoot-fire { width: 76px; height: 76px; font-size: 1rem; }
 
-@media (orientation: landscape) {
-  .cam-controls .shoot-fire { position: absolute; right: 10px; bottom: 0; } /* Not over the scope */
-}
-
 .shoot-me { background: #e0342b; }
 
 .shoot-shot {
@@ -153,6 +149,35 @@
 }
 .shoot-weapons.small button { width: 48px; padding: 4px 0; }
 
+/* Beside the scope, for the thumb */
+.shoot-zooms {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 8px;
+}
+.shoot-zooms button {
+  width: 48px;
+  height: 44px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.6);
+  color: #fff;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation; /* No zooming of the page when tapped twice */
+}
+.shoot-zooms button.chosen { border-color: #fff; background: #e0342b; }
+
+.shoot-practice > div { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.shoot-practice .shoot-zooms { position: static; transform: none; flex-direction: row; gap: 6px; }
+.shoot-practice .shoot-zooms button { width: 40px; }
+
 /* Where to put the face for the selfie, with the progress around it */
 .shoot-mirror {
   --size: min(74vw, 46vh);
@@ -201,8 +226,14 @@
 .shoot-tally { margin-top: 2px; font-size: 0.8rem; text-align: left; color: var(--text-muted); }
 .shoot-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: 6px; margin-top: 8px; }
 .shoot-photos:empty { display: none; }
-.shoot-photos button { min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 0.72rem; }
+.shoot-photos button { position: relative; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 0.72rem; }
 .shoot-photos button:enabled { cursor: pointer; }
 .shoot-photos img { display: block; width: 100%; aspect-ratio: 1; border-radius: 8px; }
 .shoot-photos span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shoot-photos b { position: absolute; top: 3px; right: 3px; padding: 0 5px; border-radius: 8px; background: rgba(0, 0, 0, 0.65); color: #7ee787; }
 .shoot-photos .uncounted { opacity: 0.55; }
+
+@media (orientation: landscape) {
+  .cam-controls .shoot-fire { position: absolute; right: 10px; bottom: 0; } /* Not over the scope */
+  .shoot-zooms { right: 134px; }
+}

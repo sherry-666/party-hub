@@ -1,5 +1,5 @@
 // The weapons are in weapons.json. `scope` is the size of the scope as a share of the
-// screen, `zoom` how much it enlarges. A weapon fires `magazine` shots, `intervalMs`
+// screen, `zooms` how much it can enlarge. A weapon fires `magazine` shots, `intervalMs`
 // apart, and then takes `reloadMs`. `isAutomatic`: goes on as long as the button is held.
 // `catchesAll`: hits every face in the scope, not just the one closest to the middle.
 // `emptySince`: starts empty, for a weapon that was changed during the round.

@@ -73,6 +73,19 @@ const SelfieScreen = ({ camera, send, onDone }) => {
   );
 };
 
+const ZoomButtons = ({ zooms, zoom, onChange }) => {
+  const { t } = useTranslation();
+  return (
+    <div className="shoot-zooms" role="group" aria-label={t('shootout.zoom')}>
+      {zooms.map(value => (
+        <button key={value} className={value === zoom ? 'chosen' : ''} aria-pressed={value === zoom} onClick={() => onChange(value)}>
+          {value}×
+        </button>
+      ))}
+    </div>
+  );
+};
+
 const WeaponButtons = ({ weapon, onChange, isSmall }) => {
   const { t } = useTranslation();
   return (
@@ -205,6 +218,7 @@ const Results = ({ room, me, photos, selfies, send }) => {
                   disabled={!me.isHost || players.length === 1} onClick={() => choose(h)}
                 >
                   <Photo data={photos[h.id]} />
+                  {h.verdict === 'VALID' && <b>+{h.points}</b>}
                   <span>{labelOf(h)}</span>
                 </button>
               ))}
@@ -226,26 +240,35 @@ const ShootoutRoom = ({ user, room, photos, selfies, caught, gotHit, connected, 
   const [isLocked, setIsLocked] = useState(false); // A face is in the scope
   const [shot, setShot] = useState(null); // The last one: { id, photo (null for a miss) }
   const [weapon, setWeapon] = useState(WEAPONS[0]);
+  const [zoom, setZoom] = useState(WEAPONS[0].zooms[0]);
+  const [cameraZoom, setCameraZoom] = useState(1); // How much of that the camera does itself
   const [isDrawing, setIsDrawing] = useState(false); // Changed the weapon during the round
   const [minutes, setMinutes] = useState(2);
 
   const me = room.players.find(p => p.userId === user.id);
   const { phase } = room;
   const hasScope = camera.isReady && phase !== 'OVER';
+  const enlargement = zoom / cameraZoom;
 
   useEffect(() => { loadRecognition().catch(() => {}); }, []); // Several megabytes, so start early
+  useEffect(() => {
+    if (!hasScope) return undefined;
+    let isCurrent = true;
+    camera.zoomTo(zoom).then(reached => { if (isCurrent) setCameraZoom(reached); });
+    return () => { isCurrent = false; };
+  }, [hasScope, zoom, camera.zoomTo]);
   useEffect(() => {
     if (!hasScope) return undefined;
     scope.current = createScope({
       video: camera.videoRef.current,
       ring: ringRef.current,
-      zoom: weapon.zoom,
+      zoom: enlargement,
       catchesAll: weapon.catchesAll,
       recognition: camera.loaded,
       onAim: setIsLocked
     });
     return () => scope.current.stop();
-  }, [hasScope, weapon, camera.videoRef, camera.loaded]);
+  }, [hasScope, weapon, enlargement, camera.videoRef, camera.loaded]);
 
   useEffect(() => {
     setShot(null);
@@ -256,6 +279,7 @@ const ShootoutRoom = ({ user, room, photos, selfies, caught, gotHit, connected, 
   const changeWeapon = (next) => {
     if (next === weapon) return;
     setWeapon(next);
+    setZoom(next.zooms[0]);
     setIsDrawing(phase === 'PLAYING');
   };
 
@@ -267,7 +291,7 @@ const ShootoutRoom = ({ user, room, photos, selfies, caught, gotHit, connected, 
     if (faces.length === 0) return;
     navigator.vibrate?.(60);
     playDone();
-    send('hit', { shotId: id, faces }); // Before the round it is only practice
+    send('hit', { shotId: id, weapon: weapon.id, faces }); // Before the round it is only practice
   };
 
   // Who it was, as soon as the server has told
@@ -286,6 +310,7 @@ const ShootoutRoom = ({ user, room, photos, selfies, caught, gotHit, connected, 
       key={`${weapon.id} ${phase}`} weapon={weapon} isEmpty={isDrawing} disabled={!connected} onFire={fire}
     />
   );
+  const zoomButtons = weapon.zooms.length > 1 && <ZoomButtons zooms={weapon.zooms} zoom={zoom} onChange={setZoom} />;
   const face = p => <Face photo={selfies[p.userId]} />;
 
   const renderPanel = () => {
@@ -297,7 +322,7 @@ const ShootoutRoom = ({ user, room, photos, selfies, caught, gotHit, connected, 
             <button className="btn btn-secondary btn-sm" onClick={() => camera.start('user')}>
               🤳 {t(me.hasSelfie ? 'shootout.selfie.again' : 'shootout.selfie.missing')}
             </button>
-            {fireButton}
+            <div>{fireButton}{zoomButtons}</div>
           </div>
           <StartPanel
             room={room} myId={user.id} before={face} hint={t(`shootout.weapons.${weapon.id}.about`)}
@@ -313,6 +338,7 @@ const ShootoutRoom = ({ user, room, photos, selfies, caught, gotHit, connected, 
     return (
       <>
         <WeaponButtons weapon={weapon} onChange={changeWeapon} isSmall />
+        {zoomButtons}
         <div className="cam-controls">
           {phase === 'HEAD_START' ? <h2>{t('shootout.headStart')}</h2> : fireButton}
           <div className="cam-players">
@@ -328,7 +354,7 @@ const ShootoutRoom = ({ user, room, photos, selfies, caught, gotHit, connected, 
   return (
     <CameraStage
       game="shootout" steps={STEPS} room={room} myId={user.id} camera={camera} connected={connected} onLeave={onLeave}
-      zoom={hasScope ? weapon.zoom : 1} onOpen={() => camera.start(me.hasSelfie ? 'environment' : 'user')}
+      zoom={hasScope ? enlargement : 1} onOpen={() => camera.start(me.hasSelfie ? 'environment' : 'user')}
       title={phase === 'LOBBY' || phase === 'OVER' ? room.gameCode : t('camera.points', { count: me.score })}
     >
       {hasScope && (

@@ -1,6 +1,6 @@
 [
-  { "id": "pistol", "icon": "🔫", "scope": 0.5, "zoom": 1, "magazine": 1, "intervalMs": 0, "reloadMs": 1000, "isAutomatic": false, "catchesAll": false },
-  { "id": "smg", "icon": "⚡", "scope": 0.24, "zoom": 1, "magazine": 6, "intervalMs": 300, "reloadMs": 2400, "isAutomatic": true, "catchesAll": false },
-  { "id": "shotgun", "icon": "💥", "scope": 0.88, "zoom": 1, "magazine": 1, "intervalMs": 0, "reloadMs": 2400, "isAutomatic": false, "catchesAll": true },
-  { "id": "sniper", "icon": "🔭", "scope": 0.38, "zoom": 3, "magazine": 1, "intervalMs": 0, "reloadMs": 2000, "isAutomatic": false, "catchesAll": false }
+  { "id": "pistol", "icon": "🔫", "scope": 0.5, "zooms": [1], "magazine": 1, "intervalMs": 0, "reloadMs": 1000, "isAutomatic": false, "catchesAll": false },
+  { "id": "smg", "icon": "⚡", "scope": 0.24, "zooms": [1], "magazine": 6, "intervalMs": 300, "reloadMs": 2400, "isAutomatic": true, "catchesAll": false },
+  { "id": "shotgun", "icon": "💥", "scope": 0.88, "zooms": [1], "magazine": 1, "intervalMs": 0, "reloadMs": 2400, "isAutomatic": false, "catchesAll": true },
+  { "id": "sniper", "icon": "🔭", "scope": 0.38, "zooms": [2, 4, 8], "magazine": 1, "intervalMs": 0, "reloadMs": 2000, "isAutomatic": false, "catchesAll": false }
 ]

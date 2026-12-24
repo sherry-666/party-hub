@@ -8,7 +8,7 @@ const { parseFace, recognize } = require('./likeness');
 // on. Selfies, descriptions and photos are kept in memory only.
 const MAX_PLAYERS = 12;
 const MINUTE_OPTIONS = [1, 2, 3];
-const HIT_POINTS = 2;
+const HIT_POINTS = { pistol: 2, smg: 2, shotgun: 2, sniper: 3 }; // See src/shootout/weapons.json
 const GOT_HIT_POINTS = -1;
 const MAX_PHOTO_BYTES = 25000;
 const MAX_SELFIE_FACES = 5;
@@ -31,7 +31,7 @@ const attachShootoutGame = (namespace, {
   log = console.log
 } = {}) => {
   // phase: LOBBY -> HEAD_START -> PLAYING -> OVER -> LOBBY
-  // hits:  { id, shooterId, targetId, verdict, photo }. The verdict is VALID, INVALID, or
+  // hits:  { id, shooterId, targetId, points, verdict, photo }. The verdict is VALID, INVALID, or
   //        OPEN as long as nobody knows who it is. targetId is null unless it is VALID,
   //        and also for someone who plays alone, where every face counts.
   const createRoom = () => ({
@@ -54,14 +54,14 @@ const attachShootoutGame = (namespace, {
     hits: room.phase === 'OVER' ? room.hits.map(({ photo, ...hit }) => hit) : []
   });
   const playerStateOf = ({ userId, isReady, selfie }, { hits }) => {
-    const hitCount = hits.filter(h => h.shooterId === userId && h.verdict === 'VALID').length;
+    const myHits = hits.filter(h => h.shooterId === userId && h.verdict === 'VALID');
     const gotHitCount = hits.filter(h => h.targetId === userId).length;
     return {
       isReady,
       hasSelfie: selfie !== null,
-      hitCount,
+      hitCount: myHits.length,
       gotHitCount,
-      score: hitCount * HIT_POINTS + gotHitCount * GOT_HIT_POINTS
+      score: myHits.reduce((sum, h) => sum + h.points, 0) + gotHitCount * GOT_HIT_POINTS
     };
   };
 
@@ -113,7 +113,7 @@ const attachShootoutGame = (namespace, {
     return (parsed && recognize(parsed, known)?.player) || null;
   };
 
-  const addHit = (room, shooter, target, photo) => {
+  const addHit = (room, shooter, target, points, photo) => {
     let verdict = 'VALID';
     if (room.players.length > 1) {
       if (!target) verdict = 'OPEN';
@@ -122,7 +122,7 @@ const attachShootoutGame = (namespace, {
     const isSomeoneElse = target !== null && target !== shooter;
     room.lastHitId += 1;
     room.hits.push({
-      id: room.lastHitId, shooterId: shooter.userId, targetId: isSomeoneElse ? target.userId : null, verdict, photo
+      id: room.lastHitId, shooterId: shooter.userId, targetId: isSomeoneElse ? target.userId : null, points, verdict, photo
     });
     if (isSomeoneElse) target.socket?.emit('got-hit', { by: shooter.name });
   };
@@ -150,8 +150,8 @@ const attachShootoutGame = (namespace, {
 
     // One shot; some weapons catch several faces at once. Answers with who was hit, also
     // before the round, where it is only practice.
-    onSeated('hit', ({ room, player }, { shotId, faces }) => {
-      if (room.phase === 'OVER' || !Number.isSafeInteger(shotId) || !Array.isArray(faces)) return;
+    onSeated('hit', ({ room, player }, { shotId, weapon, faces }) => {
+      if (room.phase === 'OVER' || !Object.hasOwn(HIT_POINTS, weapon) || !Number.isSafeInteger(shotId) || !Array.isArray(faces)) return;
       const isPlaying = room.phase === 'PLAYING';
       const count = room.hits.filter(h => h.shooterId === player.userId).length;
       const targets = faces
@@ -159,7 +159,7 @@ const attachShootoutGame = (namespace, {
         .filter(hit => isJpeg(hit?.photo) && takeHitToken(player))
         .map(({ photo, face }) => {
           const target = whoIs(room, face);
-          if (isPlaying) addHit(room, player, target, photo);
+          if (isPlaying) addHit(room, player, target, HIT_POINTS[weapon], photo);
           return target;
         });
       if (targets.length === 0) return;

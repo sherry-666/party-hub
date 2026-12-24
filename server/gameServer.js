@@ -6,7 +6,8 @@ const compression = require('compression');
 const path = require('path');
 const wordsData = require('../src/assets/spy/words_comprehensive.json');
 const musicPairsData = require('./music_pairs.json');
-const { isObject, isId, clamp, parseUser, generateRoomCode } = require('./common');
+const { isObject, isId, clamp, shuffle, parseUser, generateRoomCode } = require('./common');
+const { attachHuntGame } = require('./huntGame');
 const { attachPaintGame } = require('./paintGame');
 
 const DIST_DIR = path.join(__dirname, '../dist');
@@ -14,17 +15,6 @@ const AUDIO_BASE_PATH = '/audio/music-spy/';
 const MIN_PLAYERS = 3;
 
 // --- Pure helpers ---
-
-// Fisher-Yates. `sort(() => 0.5 - Math.random())` is not uniform: it made the
-// host (always first in the list) the spy far more often than anyone else.
-const shuffle = (items) => {
-  const result = [...items];
-  for (let i = result.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [result[i], result[j]] = [result[j], result[i]];
-  }
-  return result;
-};
 
 const categoriesFor = (language) => wordsData.categories.filter(c => c.language === language);
 const defaultCategoryNames = (language) => categoriesFor(language).filter(c => !c.adult).map(c => c.name);
@@ -105,7 +95,8 @@ const drawCards = (gameType, settings) => {
 const createGameServer = ({
   disconnectGraceMs = 120000, // How long a dropped player keeps their seat
   emptyRoomTtlMs = 120000,
-  paint = {}, // Overrides for the wall painting game, see attachPaintGame
+  hunt = {}, // Overrides for the scavenger hunt, see attachHuntGame
+  paint = {}, // The same for the wall painting game, see attachPaintGame
   log = console.log
 } = {}) => {
   const app = express();
@@ -442,9 +433,10 @@ const createGameServer = ({
     });
   });
 
+  const huntRooms = attachHuntGame(io.of('/hunt'), { disconnectGraceMs, log, ...hunt });
   const paintRooms = attachPaintGame(io.of('/paint'), { disconnectGraceMs, log, ...paint });
 
-  return { app, server, io, rooms, paintRooms };
+  return { app, server, io, rooms, huntRooms, paintRooms };
 };
 
 module.exports = { createGameServer, resolveRoleCounts, shuffle };

@@ -26,6 +26,8 @@ const zh = {
     musicSpyDesc: '卧底听到的是不同的音乐。你能猜出谁在听不一样的歌吗？',
     undercoverTitle: '卧底 (Undercover)',
     undercoverDesc: '节奏快速的词项关联游戏，适合多人聚会。',
+    huntTitle: '找颜色',
+    huntDesc: '每轮给一个色块，用手机摄像头在身边找最接近的颜色。每人需要一台手机。',
     paintTitle: 'AR 涂墙（测试版）',
     paintDesc: '用手机摄像头分队给家里的墙喷漆，看哪队涂得多。每人需要一台手机。',
     drawTitle: '你画我猜',
@@ -141,6 +143,41 @@ const zh = {
     noSong: '🔇 没有歌',
   },
 
+  hunt: {
+    badge: '找颜色',
+    lobby: {
+      heading: '怎么玩',
+      target: '每轮屏幕给一个色块，大家同时在身边找颜色最接近的东西。',
+      aim: '用圆圈对准它，按下快门。圆圈的颜色就是手机拍到的颜色。',
+      points: '越接近分越高，一轮最多 100 分。可以拍很多次，算最好的一次。',
+      fair: '不能拍别人手机上的色块。走着找，别跑。',
+      openCamera: '打开摄像头，准备',
+      starting: '正在启动…',
+      solo: '一个人也能玩，不用等人。别人随时可以用房间代码加入。',
+      privacy: '只会发送拍到的颜色，画面不会上传。',
+    },
+    warmUp: '先试一下：对准身边的东西，圆圈会变成拍到的颜色。',
+    rounds: '{count} 轮',
+    start: '开始！',
+    round: '第 {round} / {rounds} 轮',
+    find: '找最接近的颜色',
+    myBest: '我拍到的',
+    target: '目标颜色',
+    aim: '对准了就按快门',
+    shoot: '拍下这个颜色',
+    myShots: '这次 {latest}% · 最好 {best}%',
+    closest: '{name} 最接近：{match}%',
+    nobody: '这轮没有人拍',
+    points: '{count} 分',
+    winner: '{name} 赢了！',
+    tie: '平局！',
+    total: '一共 {count} 分',
+    cameraErrors: {
+      INSECURE: '摄像头只能在 https:// 地址下使用。如果是从微信等 App 里打开的，请改用 Safari 或 Chrome。',
+      CAMERA: '打不开摄像头。请允许使用摄像头，或改用 Safari 或 Chrome 打开。',
+    },
+  },
+
   paint: {
     badge: 'AR 涂墙 · 测试版',
     teams: ['橙队', '蓝队'],
@@ -219,7 +256,6 @@ const zh = {
       ENGINE: 'AR 启动失败，请检查网络后重试。',
     },
     errors: {
-      roomFull: '房间已经满了',
       badWall: '区域大小不合适：宽 0.8–8 米，高 0.8–4 米。请重新框一次。',
     },
   },
@@ -231,6 +267,7 @@ const zh = {
 
   errors: {
     roomNotFound: '房间号不存在，或者房间已经关闭',
+    roomFull: '房间已经满了',
     wrongGameMode: '这个房间是另一个版本的「谁是卧底」，请从首页换一个版本再加入。',
     sessionReplaced: '你已在另一个页面进入这个房间，请到那边继续。',
     unknown: '发生未知错误',

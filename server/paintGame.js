@@ -1,10 +1,10 @@
-const { isObject, isId, clamp, parseUser, generateRoomCode } = require('./common');
+const { isObject, clamp } = require('./common');
+const { attachGameRooms } = require('./gameRooms');
 
 // Wall painting. Every position is in metres on the shared wall: the origin is the
 // spot all phones were pressed against, x goes right (facing the wall), y goes up.
 const TEAM_COUNT = 2;
 const MAX_PLAYERS = 12;
-const MAX_PROGRESS_LOGS = 300; // Per player
 const CELL_SIZE = 0.05;
 const MIN_WALL_SIDE = 0.8;
 const MAX_WALL_WIDTH = 8;
@@ -78,36 +78,48 @@ const attachPaintGame = (namespace, {
   disconnectGraceMs = 120000,
   log = console.log
 } = {}) => {
-  // code -> { code, hostUserId, phase, players, touchHeight, wall, grid, splats, sent, endsAt, roundTimer, tickTimer }
   //   phase:       SETUP -> PLAYING -> REVIEW -> SETUP
   //   touchHeight: height of the shared spot above the floor as the first phone
   //                measured it; the others scale their own measurements to match
   //   splats:      [x, y, radius, team] in the order they landed. Replaying the
   //                list gives every phone the same picture.
-  const rooms = new Map();
+  const createRoom = () => ({
+    phase: 'SETUP',
+    touchHeight: null,
+    wall: null,
+    grid: null,
+    splats: [],
+    sent: 0,
+    endsAt: null,
+    roundTimer: null,
+    tickTimer: null
+  });
+
+  const createPlayer = (room) => {
+    const sizes = Array.from({ length: TEAM_COUNT }, (_, team) => room.players.filter(p => p.team === team).length);
+    return {
+      team: sizes.indexOf(Math.min(...sizes)),
+      touchHeight: null, // null until it was pressed against the shared spot
+      report: null,
+      sprayTokens: SPRAY_BURST,
+      sprayedAt: 0
+    };
+  };
 
   const stateOf = (room) => ({
-    gameCode: room.code,
-    phase: room.phase,
     touchHeight: room.touchHeight,
     wall: room.wall,
     scores: scoresOf(room),
-    remainingMs: room.phase === 'PLAYING' ? Math.max(0, room.endsAt - Date.now()) : null,
-    players: room.players.map(p => ({
-      userId: p.userId,
-      name: p.name,
-      team: p.team,
-      isHost: p.userId === room.hostUserId,
-      isOnline: !!p.socket,
-      isAligned: p.touchHeight !== null,
-      // How this phone's idea of a metre compares to the reference phone's
-      scale: p.touchHeight !== null ? p.touchHeight / room.touchHeight : null,
-      report: p.report
-    }))
+    remainingMs: room.phase === 'PLAYING' ? Math.max(0, room.endsAt - Date.now()) : null
   });
 
-  const sendTo = (room, event, payload) => room.players.forEach(p => p.socket?.emit(event, payload));
-  const syncRoom = (room) => sendTo(room, 'state', stateOf(room));
+  const playerStateOf = (player, room) => ({
+    team: player.team,
+    isAligned: player.touchHeight !== null,
+    // How this phone's idea of a metre compares to the reference phone's
+    scale: player.touchHeight !== null ? player.touchHeight / room.touchHeight : null,
+    report: player.report
+  });
 
   // `from` tells a phone where in the list these belong; 0 means "start over".
   const flushSplats = (room) => {
@@ -131,8 +143,6 @@ const attachPaintGame = (namespace, {
     sendTo(room, 'splats', { from: 0, splats: [], scores: scoresOf(room) });
   };
 
-  const logProgress = (room, player, step) => log(`[PAINT] Room ${room.code}, ${player.name}: ${step}`);
-
   const endRound = (room) => {
     stopTimers(room);
     flushSplats(room);
@@ -141,138 +151,7 @@ const attachPaintGame = (namespace, {
     log(`[PAINT] Room ${room.code}: round over, ${scoresOf(room).map(s => `${Math.round(s * 100)}%`).join(' vs ')}`);
   };
 
-  const removePlayer = (room, player) => {
-    clearTimeout(player.removalTimer);
-    if (player.socket) player.socket.data.seat = null;
-    room.players = room.players.filter(p => p !== player);
-    log(`[PAINT] ${player.name} left room ${room.code}`);
-    if (room.players.length === 0) {
-      stopTimers(room);
-      rooms.delete(room.code);
-      return;
-    }
-    if (room.hostUserId === player.userId) {
-      room.hostUserId = (room.players.find(p => p.socket) || room.players[0]).userId;
-    }
-    syncRoom(room);
-  };
-
-  const leaveRooms = (userId, secret, exceptRoom = null) => {
-    rooms.forEach(room => {
-      if (room === exceptRoom) return;
-      const player = room.players.find(p => p.userId === userId && p.secret === secret);
-      if (player) removePlayer(room, player);
-    });
-  };
-
-  const seatPlayer = (room, user, socket) => {
-    const sizes = Array.from({ length: TEAM_COUNT }, (_, team) => room.players.filter(p => p.team === team).length);
-    const player = {
-      ...user,
-      team: sizes.indexOf(Math.min(...sizes)),
-      socket,
-      touchHeight: null, // null until it was pressed against the shared spot
-      report: null,
-      removalTimer: null,
-      sprayTokens: SPRAY_BURST,
-      progressLogged: 0,
-      sprayedAt: 0
-    };
-    room.players.push(player);
-    socket.data.seat = { room, player };
-  };
-
-  namespace.on('connection', (socket) => {
-    const fail = (code) => socket.emit('error', { code });
-    // A malformed payload must never take down the process, which holds every room.
-    const on = (event, handler) => socket.on(event, (payload) => {
-      try {
-        handler(isObject(payload) ? payload : {});
-      } catch (err) {
-        console.error(`[ERROR] paint ${event}:`, err);
-        fail('UNKNOWN');
-      }
-    });
-    const onSeated = (event, handler) => on(event, (payload) => {
-      const { seat } = socket.data;
-      if (seat) handler(seat, payload);
-    });
-    const onHost = (event, requiredPhase, handler) => onSeated(event, ({ room, player }, payload) => {
-      if (room.hostUserId !== player.userId || room.phase !== requiredPhase) return;
-      handler(room, payload);
-    });
-
-    on('create-room', ({ userData }) => {
-      const user = parseUser(userData);
-      if (!user) return fail('BAD_REQUEST');
-      leaveRooms(user.userId, user.secret);
-      if (socket.data.seat) removePlayer(socket.data.seat.room, socket.data.seat.player);
-      const room = {
-        code: generateRoomCode(rooms),
-        hostUserId: user.userId,
-        phase: 'SETUP',
-        players: [],
-        touchHeight: null,
-        wall: null,
-        grid: null,
-        splats: [],
-        sent: 0,
-        endsAt: null,
-        roundTimer: null,
-        tickTimer: null
-      };
-      rooms.set(room.code, room);
-      seatPlayer(room, user, socket);
-      syncRoom(room);
-      log(`[PAINT] ${user.name} created room ${room.code}`);
-    });
-
-    on('join-room', ({ gameCode, userData }) => {
-      const user = parseUser(userData);
-      if (!user) return fail('BAD_REQUEST');
-      const room = rooms.get(String(gameCode));
-      if (!room) return fail('ROOM_NOT_FOUND');
-      const seated = room.players.find(p => p.userId === user.userId);
-      if (seated && seated.secret !== user.secret) return fail('BAD_REQUEST');
-      if (!seated && room.players.length >= MAX_PLAYERS) return fail('ROOM_FULL');
-      leaveRooms(user.userId, user.secret, room);
-      const previous = socket.data.seat;
-      if (previous && previous.player !== seated) removePlayer(previous.room, previous.player);
-
-      if (seated) {
-        clearTimeout(seated.removalTimer);
-        if (seated.socket && seated.socket !== socket) {
-          seated.socket.data.seat = null;
-          seated.socket.emit('error', { code: 'SESSION_REPLACED' });
-        }
-        seated.socket = socket;
-        socket.data.seat = { room, player: seated };
-      } else {
-        seatPlayer(room, user, socket);
-      }
-      syncRoom(room);
-      sendAllSplats(room, socket);
-      log(`[PAINT] ${user.name} ${seated ? 'is back in' : 'joined'} room ${room.code}`);
-    });
-
-    on('leave-room', ({ userId, secret }) => {
-      if (isId(userId) && isId(secret)) leaveRooms(userId, secret);
-    });
-
-    // A client coming back to the foreground, or one that noticed a gap.
-    onSeated('sync-room', ({ room }) => {
-      socket.emit('state', stateOf(room));
-      sendAllSplats(room, socket);
-    });
-
-    // Where someone is on the way to painting. Only for the log: the test version
-    // has to tell where real phones get stuck.
-    onSeated('progress', ({ room, player }, { step }) => {
-      if (typeof step !== 'string' || player.progressLogged >= MAX_PROGRESS_LOGS) return;
-      player.progressLogged += 1;
-      logProgress(room, player, step.slice(0, 100).replace(/[^\w .,:()-]/g, ''));
-    });
-
+  const listen = ({ onSeated, onHost, fail }) => {
     // `touchHeight` is null when the phone lost its place (page reloaded, camera
     // stopped) and has to be pressed against the wall again.
     onSeated('aligned', ({ room, player }, { touchHeight }) => {
@@ -337,17 +216,21 @@ const attachPaintGame = (namespace, {
       clearWall(room);
       syncRoom(room);
     });
+  };
 
-    socket.on('disconnect', () => {
-      const { seat } = socket.data;
-      if (!seat) return;
-      const { room, player } = seat;
-      player.socket = null;
-      player.removalTimer = setTimeout(() => removePlayer(room, player), disconnectGraceMs);
-      syncRoom(room);
-    });
+  const { rooms, syncRoom, sendTo, logProgress } = attachGameRooms(namespace, {
+    tag: 'PAINT',
+    maxPlayers: MAX_PLAYERS,
+    disconnectGraceMs,
+    log,
+    createRoom,
+    createPlayer,
+    stateOf,
+    playerStateOf,
+    onSeated: sendAllSplats,
+    onEmpty: stopTimers,
+    listen
   });
-
   return rooms;
 };
 

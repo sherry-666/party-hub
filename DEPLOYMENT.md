@@ -27,6 +27,11 @@ This project is now configured as a **single, unified service** where the Node.j
     3. Access the app on the server's port (3002).
 - **Tests**: `npm test` (root) plays whole games against a real server on a random port.
 
+## Color Hunt
+
+- Needs the camera, so it only works over `https://` (or on `localhost`), like the wall painting below.
+- The phone reads one averaged color from the camera and sends that; the server compares it with the target. To see how rounds went, look for `[HUNT]` in the server log.
+
 ## AR Wall Painting (test version)
 - Lives at `/paint`.
 - Phones only give a page the camera over `https://`, so test it on a deployed URL. `http://<LAN address>` will not work.

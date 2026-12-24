@@ -1,5 +1,4 @@
-// Short beeps for the moments when nobody can see the screen because it is
-// pressed against the wall.
+// Short beeps, for when nobody is looking at the screen.
 let context = null;
 
 // Has to be called from a tap, or phones keep the sound blocked.

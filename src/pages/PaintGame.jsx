@@ -1,13 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
+import Countdown from '../components/Countdown';
 import { JoinInput, Menu, Modal, NameInput } from '../components/SpyRoom';
 import { useTranslation } from '../contexts/LanguageContext';
+import { useWakeLock } from '../hooks/useWakeLock';
 import { preloadEngine, startAr } from '../paint/arEngine';
-import { playDone, playWaiting, unlockSound } from '../paint/sound';
 import { usePaintRoom } from '../paint/usePaintRoom';
 import { aimAtWall, createTouchDetector, createWallFrame, matchReference, measureDrift } from '../paint/wallFrame';
 import { createWallPainting, TEAM_COLORS } from '../paint/wallPainting';
+import { playDone, playWaiting, unlockSound } from '../utils/sound';
 import './PaintGame.css';
 
 const SPRAY_MS = 100;
@@ -30,15 +32,6 @@ const obstacleFor = (isTracking, aim, wall) => {
   if (aim.distance > FARTHEST) return 'far';
   if (wall && (aim.x < wall.left || aim.x > wall.right || aim.y < wall.bottom || aim.y > wall.top)) return 'outside';
   return null;
-};
-
-const Countdown = ({ endsAt }) => {
-  const [now, setNow] = useState(Date.now());
-  useEffect(() => {
-    const interval = setInterval(() => setNow(Date.now()), 250);
-    return () => clearInterval(interval);
-  }, []);
-  return <span className="paint-timer">{Math.max(0, Math.ceil((endsAt - now) / 1000))}</span>;
 };
 
 const PlayerChips = ({ room, myId }) => {
@@ -237,6 +230,8 @@ const PaintRoom = ({ user, room, connected, painting, send, onLeave }) => {
     }
   };
 
+  useWakeLock(isOn);
+
   // Real metres make phones agree better, but some phones never work them out.
   const isWaitingForMetres = isOn && arState.scale === 'absolute' && !touchFrame && !view.isTracking;
   useEffect(() => {
@@ -262,7 +257,6 @@ const PaintRoom = ({ user, room, connected, painting, send, onLeave }) => {
 
   useEffect(() => {
     if (!isOn) return undefined;
-    const lock = navigator.wakeLock?.request('screen').catch(() => null);
     const refresh = setInterval(() => setView({ ...live.current }), 150);
     // The phone lost sight of the room, so it cannot know where it is any more.
     const onVisibility = () => {
@@ -278,7 +272,6 @@ const PaintRoom = ({ user, room, connected, painting, send, onLeave }) => {
     return () => {
       clearInterval(refresh);
       document.removeEventListener('visibilitychange', onVisibility);
-      lock?.then(sentinel => sentinel?.release());
     };
   }, [isOn]);
 
@@ -472,7 +465,7 @@ const PaintRoom = ({ user, room, connected, painting, send, onLeave }) => {
             <div className="paint-top">
               <button className="btn btn-secondary btn-sm" onClick={onLeave}>✕</button>
               <span className="paint-code">{room.gameCode}</span>
-              {phase === 'PLAYING' && <><ScoreBar room={room} /><Countdown endsAt={room.endsAt} /></>}
+              {phase === 'PLAYING' && <><ScoreBar room={room} /><Countdown className="paint-timer" endsAt={room.endsAt} /></>}
               {!connected && <span className="paint-error">{t('spy.connecting')}</span>}
             </div>
             {renderPanel()}

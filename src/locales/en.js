@@ -150,7 +150,8 @@ const en = {
       touch: 'Take turns pressing your phone screen against the same spot on the wall, such as next to the light switch.',
       paint: 'Stand 1.5–2.5 m from the wall and hold the screen to spray. After 90 seconds, see which team covered more.',
       safety: 'Clear the floor in front of the wall, walk slowly and look up from your screen.',
-      openCamera: 'Turn on camera',
+      openCamera: 'Open the camera and start',
+      solo: 'You can play alone, no need to wait. Others can join at any time with the room code.',
       starting: 'Starting…',
       privacy: 'The camera image stays on your phone and is never uploaded.',
       engineLicense: 'Provided as is, without warranties, under the',
@@ -158,7 +159,8 @@ const en = {
     scan: {
       heading: 'Let your phone get to know the room',
       instruction: 'Point it at some furniture and slowly step left and right.',
-      skip: 'Taking too long? Start another way',
+      searching: 'Getting to know the room, this can take a few seconds…',
+      found: 'Got it, keep walking for a moment…',
     },
     align: {
       heading: 'Line up with the wall',

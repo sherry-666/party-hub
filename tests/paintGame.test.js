@@ -8,10 +8,11 @@ const { createGameServer } = gameServer;
 const { createGrid, paintGrid } = paintGame;
 
 const WALL = { left: -1, right: 2, bottom: -1, top: 1 };
-let game, url, clients;
+let game, url, clients, logs;
 
 beforeEach(async () => {
-  game = createGameServer({ disconnectGraceMs: 200, emptyRoomTtlMs: 200, log: () => {}, paint: { roundMs: 700, tickMs: 20 } });
+  logs = [];
+  game = createGameServer({ disconnectGraceMs: 200, emptyRoomTtlMs: 200, log: line => logs.push(line), paint: { roundMs: 700, tickMs: 20 } });
   await new Promise(resolve => game.server.listen(0, resolve));
   url = `http://localhost:${game.server.address().port}/paint`;
   clients = [];
@@ -180,6 +181,20 @@ test('measurements are shared after the round, and the next one starts on a clea
   a.socket.emit('again');
   await until(() => b.state.phase === 'SETUP');
   assert.deepEqual([b.splats, b.state.scores, b.state.wall], [[], [0, 0], WALL]);
+});
+
+test('the log tells where a phone got stuck, and cannot be flooded or forged', async () => {
+  const { host, code } = await openRoom('a');
+  host.socket.emit('progress', { step: 'scanning (absolute, not tracking: INITIALIZING)' });
+  host.socket.emit('progress', { step: `x\n[PAINT] fake${'y'.repeat(500)}` });
+  host.socket.emit('progress', { step: 7 });
+  for (let i = 0; i < 400; i++) host.socket.emit('progress', { step: 'again' });
+  await align(host, 1.234);
+  const mine = logs.filter(line => line.startsWith(`[PAINT] Room ${code}, a: `));
+  assert.equal(mine[0], `[PAINT] Room ${code}, a: scanning (absolute, not tracking: INITIALIZING)`);
+  assert.ok(!mine[1].includes('\n') && mine[1].length < 140);
+  assert.equal(mine.at(-1), `[PAINT] Room ${code}, a: touched the wall at 1.23 m`);
+  assert.equal(mine.length, 301);
 });
 
 test('a room survives its host leaving and disappears with its last player', async () => {

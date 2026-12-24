@@ -15,17 +15,26 @@ const HOLD_MS = 1000;
 const MAX_SHIFT = 0.012; // Metres the phone may appear to move while held still
 const MAX_TURN = 1.0 * Math.PI / 180;
 const MAX_TILT = 15 * Math.PI / 180; // The wall is vertical, so the camera looks level
+const MIN_TURN = 60 * Math.PI / 180;
 
 export const cameraDirection = (quaternion) => new Vector3(0, 0, -1).applyQuaternion(quaternion);
 
-// Recognises the moment the phone rests against the wall. Feed it every frame;
-// it returns the averaged pose once the phone was held level and still for a second.
+// Recognises the moment the phone rests against the wall. Feed it every frame from
+// the moment someone sets out; it returns the averaged pose once the phone was held
+// level and still for a second. Reading the instructions looks just like that, but
+// turning the screen from one's face to the wall also turns the camera around.
 export const createTouchDetector = () => {
   let samples = [];
+  const directions = [];
+  const seen = { tiltDeg: null, heldMs: 0, hasTurned: false }; // How close it came, for the log
   return {
+    seen,
     update: ({ time, position, quaternion }) => {
       const direction = cameraDirection(quaternion);
-      if (Math.abs(Math.asin(Math.max(-1, Math.min(1, direction.y)))) > MAX_TILT) {
+      const tilt = Math.asin(Math.max(-1, Math.min(1, direction.y)));
+      seen.tiltDeg = Math.round(tilt * 180 / Math.PI);
+      directions.push(direction);
+      if (Math.abs(tilt) > MAX_TILT) {
         samples = [];
         return null;
       }
@@ -37,7 +46,10 @@ export const createTouchDetector = () => {
       let start = samples.length;
       while (start > 0 && matches(samples[start - 1])) start--;
       samples = [...samples.slice(start), sample];
+      seen.heldMs = Math.max(seen.heldMs, Math.round(time - samples[0].time));
       if (time - samples[0].time < HOLD_MS) return null;
+      seen.hasTurned = directions.some(d => d.angleTo(direction) >= MIN_TURN);
+      if (!seen.hasTurned) return null;
 
       const mean = (key) => samples.reduce((sum, s) => sum.add(s[key]), new Vector3()).divideScalar(samples.length);
       return { position: mean('position'), direction: mean('direction').normalize() };

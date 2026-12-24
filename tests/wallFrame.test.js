@@ -18,8 +18,11 @@ const createPhone = ({ yaw, x, z, scale }) => {
   });
 };
 
+const FACING_WALL = new Quaternion();
+
 const touchWith = (phone, position = SPOT, quaternion = FACING_ROOM) => {
   const detector = createTouchDetector();
+  detector.update({ time: -100, ...phone(new Vector3(0.4, 1.4, 0.5), FACING_WALL) }); // On the way there
   for (let time = 0; time <= 1200; time += 33) {
     const touch = detector.update({ time, ...phone(position, quaternion) });
     if (touch) return touch;
@@ -64,6 +67,7 @@ test('a touch needs a level phone that is held still for a second', () => {
   assert.equal(touchWith(PHONES[0], SPOT, tilted), null);
 
   const detector = createTouchDetector();
+  detector.update({ time: -100, position: SPOT, quaternion: FACING_WALL });
   let touch = null;
   for (let time = 0; time <= 3000; time += 33) { // Slowly moving hand: 5 cm per second
     touch ||= detector.update({ time, position: new Vector3(time / 20000, 1.25, 0), quaternion: FACING_ROOM });
@@ -74,6 +78,15 @@ test('a touch needs a level phone that is held still for a second', () => {
   }
   assert.ok(touch, 'recognised once the hand stops');
   assert.ok(touch.position.distanceTo(SPOT) < 0.001, 'without mixing in the movement before');
+});
+
+test('standing still to read the instructions is not a touch', () => {
+  const detector = createTouchDetector();
+  const reading = { position: new Vector3(0, 1.4, 1), quaternion: FACING_WALL };
+  for (let time = 0; time <= 5000; time += 33) assert.equal(detector.update({ time, ...reading }), null);
+  let touch = null;
+  for (let time = 5033; time <= 6200; time += 33) touch ||= detector.update({ time, position: SPOT, quaternion: FACING_ROOM });
+  assert.ok(touch?.position.distanceTo(SPOT) < 0.001);
 });
 
 test('drift is what the same spot moved in between', () => {

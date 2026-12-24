@@ -1,0 +1,87 @@
+/* The scope. What the detector looks at follows its size, see VIEW_SIZE in scope.js. */
+.shoot-scope {
+  --size: min(62vw, 44vh);
+  --line: rgba(255, 255, 255, 0.85);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) / -2);
+  border: 3px solid var(--line);
+  border-radius: 50%;
+  box-shadow: 0 0 0 200vmax rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+}
+.shoot-scope.locked { --line: #ff3b30; }
+.shoot-scope::before,
+.shoot-scope::after { content: ''; position: absolute; }
+/* Lines from the edge that leave the middle open */
+.shoot-scope::before {
+  top: calc(50% - 1px);
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--line) 38%, transparent 0 62%, var(--line) 0);
+}
+.shoot-scope::after {
+  left: calc(50% - 1px);
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(var(--line) 38%, transparent 0 62%, var(--line) 0);
+}
+
+.shoot-fire {
+  width: 112px;
+  height: 112px;
+  border: 5px solid #fff;
+  border-radius: 50%;
+  background: #e0342b;
+  color: #fff;
+  font: inherit;
+  font-size: 1.3rem;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: none;
+}
+.shoot-fire:active { transform: scale(0.94); }
+.shoot-fire.reloading { animation: shoot-reload var(--reload) linear; }
+@keyframes shoot-reload {
+  from { background: #555; box-shadow: inset 0 0 0 0 #e0342b; }
+  to { background: #555; box-shadow: inset 0 -112px 0 0 #e0342b; }
+}
+
+/* Practice shots in the lobby, where the panel takes up the bottom */
+.shoot-practice { position: absolute; right: 10px; top: calc(62px + env(safe-area-inset-top)); }
+.shoot-practice .shoot-fire { width: 76px; height: 76px; font-size: 1rem; }
+
+.shoot-me { background: #e0342b; }
+
+.shoot-shot {
+  position: absolute;
+  top: calc(64px + env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-weight: 800;
+  text-shadow: 0 1px 4px #000;
+  animation: shoot-shot 1.6s forwards;
+  pointer-events: none;
+}
+.shoot-shot.hit { color: #7ee787; }
+.shoot-shot img { width: 96px; border: 4px solid #fff; border-radius: 10px; }
+@keyframes shoot-shot {
+  0% { scale: 0.6; }
+  12% { scale: 1.1; }
+  20%, 75% { scale: 1; opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.shoot-over { max-height: 86%; }
+.shoot-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: 6px; margin-top: 8px; }
+.shoot-photos:empty { display: none; }
+.shoot-photos img { width: 100%; aspect-ratio: 1; border-radius: 8px; }

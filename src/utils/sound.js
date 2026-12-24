@@ -24,6 +24,22 @@ const beep = (frequency, seconds, volume, delay = 0) => {
   oscillator.stop(start + seconds);
 };
 
+// A falling "pew"
+export const playShot = () => {
+  if (!context) return;
+  const start = context.currentTime;
+  const oscillator = context.createOscillator();
+  const gain = context.createGain();
+  oscillator.type = 'sawtooth';
+  oscillator.frequency.setValueAtTime(1100, start);
+  oscillator.frequency.exponentialRampToValueAtTime(110, start + 0.18);
+  gain.gain.setValueAtTime(0.25, start);
+  gain.gain.exponentialRampToValueAtTime(0.001, start + 0.2);
+  oscillator.connect(gain).connect(context.destination);
+  oscillator.start(start);
+  oscillator.stop(start + 0.2);
+};
+
 export const playWaiting = () => beep(440, 0.08, 0.15);
 export const playDone = () => {
   beep(880, 0.15, 0.5);

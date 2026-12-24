@@ -2,6 +2,18 @@ const { isObject, isId, parseUser, generateRoomCode } = require('./common');
 
 const MAX_PROGRESS_LOGS = 300; // Per player
 
+// The clock of a room: one at a time, in `endsAt` and `timer`.
+const stopTimer = (room) => {
+  clearTimeout(room.timer);
+  room.endsAt = null;
+};
+const startTimer = (room, ms, next) => {
+  stopTimer(room);
+  room.endsAt = Date.now() + ms;
+  room.timer = setTimeout(() => next(room), ms);
+};
+const remainingMs = (room) => (room.endsAt === null ? null : Math.max(0, room.endsAt - Date.now()));
+
 // Rooms with seats, for the games on their own namespace: creating and joining,
 // getting one's seat back after losing the connection, leaving, and passing on the
 // host role. What happens inside a room is up to the game.
@@ -165,4 +177,4 @@ const attachGameRooms = (namespace, {
   return { rooms, syncRoom, sendTo, logProgress };
 };
 
-module.exports = { attachGameRooms };
+module.exports = { attachGameRooms, startTimer, stopTimer, remainingMs };

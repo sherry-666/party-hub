@@ -30,6 +30,8 @@ const en = {
     undercoverDesc: 'A fast-paced word-association game perfect for larger groups.',
     huntTitle: 'Color Hunt',
     huntDesc: 'Every round shows a patch of color. Find the closest match around you with your phone camera. Everyone needs a phone.',
+    shootoutTitle: 'Face Shootout',
+    shootoutDesc: 'Aim your phone at your friends\' faces and fire. Every face is a point, and at the end you look at the photos together. Everyone needs a phone.',
     paintTitle: 'AR Wall Painting (test)',
     paintDesc: 'Teams spray paint a real wall through their phone cameras. The team that covers more wins. Everyone needs a phone.',
     drawTitle: 'Draw & Guess',
@@ -145,22 +147,35 @@ const en = {
     noSong: '🔇 No song',
   },
 
+  // What the games share that are played through the camera
+  camera: {
+    howTo: 'How to play',
+    open: 'Open the camera and get ready',
+    starting: 'Starting…',
+    play: 'Start!',
+    points: '{count} pts',
+    winner: '{name} wins!',
+    tie: 'It\'s a tie!',
+    total: '{count} points in total',
+    errors: {
+      INSECURE: 'The camera only works on https:// addresses. If you opened this inside another app, please use Safari or Chrome.',
+      CAMERA: 'Could not open the camera. Please allow camera access, or try Safari or Chrome.',
+      MODEL: 'Could not load the face detection. Please check your connection and try again.',
+    },
+  },
+
   hunt: {
     badge: 'Color Hunt',
-    lobby: {
-      heading: 'How to play',
+    steps: {
       target: 'Every round shows a patch of color. Everyone looks for the thing around them that comes closest to it.',
       aim: 'Put the ring on it and press the shutter. The ring takes on the color your phone sees.',
       points: 'The closer, the more points, up to 100 per round. Take as many shots as you like, the best one counts.',
       fair: 'Shooting the patch on someone else\'s phone is cheating. Walk, don\'t run.',
-      openCamera: 'Open the camera and get ready',
-      starting: 'Starting…',
-      solo: 'You can play alone, no need to wait. Others can join at any time with the room code.',
-      privacy: 'Only the color you shoot is sent. The camera image is never uploaded.',
     },
+    solo: 'You can play alone, no need to wait. Others can join at any time with the room code.',
+    privacy: 'Only the color you shoot is sent. The camera image is never uploaded.',
     warmUp: 'Try it out: point at things around you and the ring takes on their color.',
     rounds: '{count} rounds',
-    start: 'Start!',
     round: 'Round {round} / {rounds}',
     find: 'Find the closest color',
     myBest: 'My best',
@@ -170,14 +185,24 @@ const en = {
     myShots: 'This one {latest}% · best {best}%',
     closest: '{name} came closest: {match}%',
     nobody: 'Nobody took a shot',
-    points: '{count} pts',
-    winner: '{name} wins!',
-    tie: 'It\'s a tie!',
-    total: '{count} points in total',
-    cameraErrors: {
-      INSECURE: 'The camera only works on https:// addresses. If you opened this inside another app, please use Safari or Chrome.',
-      CAMERA: 'Could not open the camera. Please allow camera access, or try Safari or Chrome.',
+  },
+
+  shootout: {
+    badge: 'Face Shootout',
+    steps: {
+      aim: 'Point the scope at someone\'s face. It turns red when it sees a face.',
+      fire: 'Press Fire. Every face you catch is a point. The scope takes a good second to reload.',
+      dodge: 'Don\'t want to get caught? Turn away, cover your face or hide.',
+      fair: 'Only shoot people who are playing. Faces in pictures and on TV don\'t count. Mind your step, don\'t run.',
     },
+    solo: 'You can try it alone, in front of a mirror. Others can join at any time with the room code. The first time downloads about 5 MB.',
+    privacy: 'Your phone only looks for faces, not for whose they are. At the end everyone in the room sees the faces that were caught. They are never stored, and deleted when the next round starts or the room closes.',
+    warmUp: 'Fire a few practice shots, they don\'t count yet.',
+    minutes: '{count} min',
+    headStart: 'Run and hide!',
+    fire: 'Fire',
+    hit: 'Got one!',
+    miss: 'Missed',
   },
 
   sketch: {

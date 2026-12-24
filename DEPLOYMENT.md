@@ -32,6 +32,12 @@ This project is now configured as a **single, unified service** where the Node.j
 - Needs the camera, so it only works over `https://` (or on `localhost`), like the wall painting below.
 - The phone reads one averaged color from the camera and sends that; the server compares it with the target. To see how rounds went, look for `[HUNT]` in the server log.
 
+## Face Shootout
+
+- Needs the camera, so it only works over `https://` (or on `localhost`).
+- Faces are found on the phone with MediaPipe (`@mediapipe/tasks-vision`, Apache-2.0). `vite.config.js` copies its engine to `/vision`; the model is `public/vision/blaze_face_full_range.tflite`, from `https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_full_range/float16/latest/`. It only finds faces, it does not recognize people.
+- The photos of a round are kept in the server's memory until the next round starts or the room closes. They are never written to disk or to the log.
+
 ## AR Wall Painting (test version)
 - Lives at `/paint`.
 - Phones only give a page the camera over `https://`, so test it on a deployed URL. `http://<LAN address>` will not work.

@@ -2,40 +2,6 @@ const LOOK_EVERY_MS = 100;
 const SAMPLE_SIZE = 32; // The area behind the crosshair is shrunk to this many pixels square
 const CROSSHAIR_SIZE = 56; // CSS pixels; fits into the hole of the ring in HuntGame.css
 
-export class CameraError extends Error {
-  constructor(code) {
-    super(code);
-    this.code = code; // INSECURE | CAMERA
-  }
-}
-
-// Has to be called from a tap. Shows the camera in `video`; resolves to a function that
-// turns it off. onLost is called when the phone takes the camera away.
-export const openCamera = async (video, onLost) => {
-  if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) throw new CameraError('INSECURE');
-  let stream;
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } } });
-    video.srcObject = stream;
-    await video.play();
-  } catch (error) {
-    console.error('Could not open the camera:', error);
-    stream?.getTracks().forEach(track => track.stop());
-    throw new CameraError('CAMERA');
-  }
-  const [track] = stream.getVideoTracks();
-  track.addEventListener('ended', onLost);
-  // Some phones leave the video paused after the page was in the background
-  const onVisible = () => { if (document.visibilityState === 'visible') video.play().catch(() => {}); };
-  document.addEventListener('visibilitychange', onVisible);
-  return () => {
-    document.removeEventListener('visibilitychange', onVisible);
-    track.removeEventListener('ended', onLost);
-    stream.getTracks().forEach(t => t.stop());
-    video.srcObject = null;
-  };
-};
-
 // pixels: RGBA bytes
 export const averageColor = (pixels) => {
   const sums = [0, 0, 0];

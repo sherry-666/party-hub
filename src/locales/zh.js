@@ -30,6 +30,8 @@ const zh = {
     undercoverDesc: '节奏快速的词项关联游戏，适合多人聚会。',
     huntTitle: '找颜色',
     huntDesc: '每轮给一个色块，用手机摄像头在身边找最接近的颜色。每人需要一台手机。',
+    shootoutTitle: '真人射击',
+    shootoutDesc: '用手机瞄准镜对准朋友的脸开枪，拍到就得分，最后一起看照片。每人需要一台手机。',
     paintTitle: 'AR 涂墙（测试版）',
     paintDesc: '用手机摄像头分队给家里的墙喷漆，看哪队涂得多。每人需要一台手机。',
     drawTitle: '你画我猜',
@@ -145,22 +147,35 @@ const zh = {
     noSong: '🔇 没有歌',
   },
 
+  // What the games share that are played through the camera
+  camera: {
+    howTo: '怎么玩',
+    open: '打开摄像头，准备',
+    starting: '正在启动…',
+    play: '开始！',
+    points: '{count} 分',
+    winner: '{name} 赢了！',
+    tie: '平局！',
+    total: '一共 {count} 分',
+    errors: {
+      INSECURE: '摄像头只能在 https:// 地址下使用。如果是从微信等 App 里打开的，请改用 Safari 或 Chrome。',
+      CAMERA: '打不开摄像头。请允许使用摄像头，或改用 Safari 或 Chrome 打开。',
+      MODEL: '人脸识别没有加载成功，请检查网络后再试一次。',
+    },
+  },
+
   hunt: {
     badge: '找颜色',
-    lobby: {
-      heading: '怎么玩',
+    steps: {
       target: '每轮屏幕给一个色块，大家同时在身边找颜色最接近的东西。',
       aim: '用圆圈对准它，按下快门。圆圈的颜色就是手机拍到的颜色。',
       points: '越接近分越高，一轮最多 100 分。可以拍很多次，算最好的一次。',
       fair: '不能拍别人手机上的色块。走着找，别跑。',
-      openCamera: '打开摄像头，准备',
-      starting: '正在启动…',
-      solo: '一个人也能玩，不用等人。别人随时可以用房间代码加入。',
-      privacy: '只会发送拍到的颜色，画面不会上传。',
     },
+    solo: '一个人也能玩，不用等人。别人随时可以用房间代码加入。',
+    privacy: '只会发送拍到的颜色，画面不会上传。',
     warmUp: '先试一下：对准身边的东西，圆圈会变成拍到的颜色。',
     rounds: '{count} 轮',
-    start: '开始！',
     round: '第 {round} / {rounds} 轮',
     find: '找最接近的颜色',
     myBest: '我拍到的',
@@ -170,14 +185,24 @@ const zh = {
     myShots: '这次 {latest}% · 最好 {best}%',
     closest: '{name} 最接近：{match}%',
     nobody: '这轮没有人拍',
-    points: '{count} 分',
-    winner: '{name} 赢了！',
-    tie: '平局！',
-    total: '一共 {count} 分',
-    cameraErrors: {
-      INSECURE: '摄像头只能在 https:// 地址下使用。如果是从微信等 App 里打开的，请改用 Safari 或 Chrome。',
-      CAMERA: '打不开摄像头。请允许使用摄像头，或改用 Safari 或 Chrome 打开。',
+  },
+
+  shootout: {
+    badge: '真人射击',
+    steps: {
+      aim: '用瞄准镜对准别人的脸，认出人脸时瞄准镜会变红。',
+      fire: '按开枪，拍到一张脸得 1 分。拍完要等一秒多才能再开枪。',
+      dodge: '不想被拍到，就转过头、挡住脸或者躲起来。',
+      fair: '只拍一起玩的人，照片和电视里的脸不算。看着脚下，别跑。',
     },
+    solo: '一个人也能打开试试，对着镜子拍自己。别人随时可以用房间代码加入。第一次打开要下载约 5 MB。',
+    privacy: '手机只找画面里有没有脸，不认是谁。拍到的脸会在结束时给房间里的人看，不会存盘，下一局开始或房间关闭时删除。',
+    warmUp: '先试几枪，这时候不算分。',
+    minutes: '{count} 分钟',
+    headStart: '快散开，找地方躲！',
+    fire: '开枪',
+    hit: '拍到了！',
+    miss: '没打中',
   },
 
   sketch: {

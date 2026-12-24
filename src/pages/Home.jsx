@@ -62,6 +62,12 @@ const Home = () => {
           path="/hunt"
         />
         <GameCard
+          title={t('home.shootoutTitle')}
+          description={t('home.shootoutDesc')}
+          icon="🔫"
+          path="/shootout"
+        />
+        <GameCard
           title={t('home.paintTitle')}
           description={t('home.paintDesc')}
           icon="🖌️"

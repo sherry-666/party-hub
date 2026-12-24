@@ -1,18 +1,3 @@
-.hunt-players { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-.hunt-chip {
-  padding: 4px 12px;
-  border-radius: 50px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  background: rgba(15, 23, 42, 0.6);
-}
-.hunt-chip.offline { opacity: 0.45; }
-
-.hunt-intro { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
-.hunt-intro ol { padding-left: 22px; line-height: 1.7; }
-.hunt-small { font-size: 0.75rem; color: var(--text-muted); }
-.hunt-error { color: #ffb4a8; font-weight: 600; }
-
 .hunt-swatch {
   display: inline-block;
   flex: none;
@@ -21,33 +6,6 @@
   border: 2px solid #fff;
   border-radius: 10px;
 }
-
-/* --- Camera view: everything lies on top of the page --- */
-
-.hunt-camera {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  background: #000;
-  overflow: hidden;
-  user-select: none;
-  -webkit-user-select: none;
-}
-/* Not display: none, or iPhones do not start the video */
-.hunt-camera.hidden { visibility: hidden; pointer-events: none; }
-.hunt-camera video { display: block; width: 100%; height: 100%; object-fit: cover; }
-
-.hunt-top {
-  position: absolute;
-  top: calc(10px + env(safe-area-inset-top));
-  left: 10px;
-  right: 10px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.hunt-code { font-weight: 800; letter-spacing: 1px; text-shadow: 0 1px 4px #000; }
-.hunt-timer { margin-left: auto; font-size: 2rem; font-weight: 800; text-shadow: 0 1px 6px #000; }
 
 /* The patch to match, with one's own best shot right next to it for comparison */
 .hunt-target {
@@ -65,8 +23,8 @@
   font-weight: 700;
   text-shadow: 0 1px 4px #000, 0 0 2px #000;
 }
-.hunt-target > * { flex: 1; padding: 10px 14px; }
 
+.hunt-target > * { flex: 1; padding: 10px 14px; }
 /* The ring shows the colour that would be taken now, which is what is inside its hole.
    See CROSSHAIR_SIZE. */
 .hunt-crosshair {
@@ -82,19 +40,6 @@
   pointer-events: none;
 }
 
-.hunt-shooting {
-  position: absolute;
-  left: 10px;
-  right: 10px;
-  bottom: calc(14px + env(safe-area-inset-bottom));
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  font-weight: 700;
-  text-align: center;
-  text-shadow: 0 1px 4px #000, 0 0 2px #000;
-}
 .hunt-shutter {
   width: 84px;
   height: 84px;
@@ -105,38 +50,10 @@
   cursor: pointer;
   touch-action: manipulation;
 }
+
 .hunt-shutter:active { transform: scale(0.92); }
 .hunt-shutter:disabled { opacity: 0.5; }
 .hunt-shutter i { display: block; width: 100%; height: 100%; border-radius: 50%; }
-
-.hunt-sheet {
-  position: absolute;
-  left: 10px;
-  right: 10px;
-  bottom: calc(10px + env(safe-area-inset-bottom));
-  max-width: 520px;
-  max-height: 75%;
-  margin: 0 auto;
-  padding: 18px;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  text-align: center;
-}
-.hunt-rounds { display: flex; justify-content: center; gap: 8px; }
-
-.hunt-scoreboard { list-style: none; display: flex; flex-direction: column; gap: 6px; }
-.hunt-scoreboard li {
-  padding: 8px 14px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.06);
-}
-.hunt-name { flex: 1; text-align: left; overflow-wrap: anywhere; }
-.hunt-scoreboard b { color: #7ee787; }
 .hunt-reveal {
   flex: none;
   padding: 14px;

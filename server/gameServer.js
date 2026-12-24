@@ -9,6 +9,7 @@ const musicPairsData = require('./music_pairs.json');
 const { isObject, isId, clamp, shuffle, parseUser, generateRoomCode } = require('./common');
 const { attachHuntGame } = require('./huntGame');
 const { attachPaintGame } = require('./paintGame');
+const { attachShootoutGame } = require('./shootoutGame');
 const { attachDrawGame } = require('./drawGame');
 const sketchGame = require('./sketchGame');
 
@@ -121,6 +122,7 @@ const createGameServer = ({
   emptyRoomTtlMs = 120000,
   hunt = {}, // Overrides for the color hunt, see attachHuntGame
   paint = {}, // The same for the wall painting game, see attachPaintGame
+  shootout = {}, // The same for the shootout, see attachShootoutGame
   draw = {}, // The same for Draw & Guess, see attachDrawGame
   sketch: { strokeMs = 30000, pickTwist } = {}, // The sketch edition of the spy game
   log = console.log
@@ -495,9 +497,10 @@ const createGameServer = ({
 
   const huntRooms = attachHuntGame(io.of('/hunt'), { disconnectGraceMs, log, ...hunt });
   const paintRooms = attachPaintGame(io.of('/paint'), { disconnectGraceMs, log, ...paint });
+  const shootoutRooms = attachShootoutGame(io.of('/shootout'), { disconnectGraceMs, log, ...shootout });
   const drawRooms = attachDrawGame(io.of('/draw'), { disconnectGraceMs, log, ...draw });
 
-  return { app, server, io, rooms, huntRooms, paintRooms, drawRooms };
+  return { app, server, io, rooms, huntRooms, paintRooms, shootoutRooms, drawRooms };
 };
 
 module.exports = { createGameServer, resolveRoleCounts, shuffle };

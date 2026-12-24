@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { io } from 'socket.io-client';
 import gameServer from '../server/gameServer.js';
 import color from '../server/color.js';
-import { averageColor } from '../src/hunt/camera.js';
+import { averageColor } from '../src/hunt/watchColor.js';
 
 const { createGameServer } = gameServer;
 const { isColor, randomColor, matchOf } = color;

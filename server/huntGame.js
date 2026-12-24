@@ -1,5 +1,5 @@
 const { isColor, randomColor, matchOf } = require('./color');
-const { attachGameRooms } = require('./gameRooms');
+const { attachGameRooms, startTimer, stopTimer, remainingMs } = require('./gameRooms');
 
 // Colour hunt: everyone gets the same patch of colour and looks for the thing around
 // them that comes closest to it. The phones send the colour their camera saw; the server
@@ -34,7 +34,7 @@ const attachHuntGame = (namespace, {
     rounds: room.rounds,
     round: room.round,
     target: room.target,
-    remainingMs: room.endsAt === null ? null : Math.max(0, room.endsAt - Date.now())
+    remainingMs: remainingMs(room)
   });
 
   // How close the others got stays open until the round is over.
@@ -48,29 +48,19 @@ const attachHuntGame = (namespace, {
     if (best) socket.emit('shot', { target: room.target, latest, best });
   };
 
-  const stopTimer = (room) => {
-    clearTimeout(room.timer);
-    room.endsAt = null;
-  };
-  const setTimer = (room, ms, next) => {
-    stopTimer(room);
-    room.endsAt = Date.now() + ms;
-    room.timer = setTimeout(() => next(room), ms);
-  };
-
   const startRound = (room) => {
     room.phase = 'SEARCH';
     room.round += 1;
     room.target = randomColor(room.target);
     room.players.forEach(p => { p.shot = null; });
-    setTimer(room, searchMs, endRound);
+    startTimer(room, searchMs, endRound);
     syncRoom(room);
   };
 
   const endRound = (room) => {
     room.phase = 'RESULT';
     room.players.forEach(p => { p.score += p.shot?.match || 0; });
-    setTimer(room, resultMs, room.round < room.rounds ? startRound : endGame);
+    startTimer(room, resultMs, room.round < room.rounds ? startRound : endGame);
     syncRoom(room);
     const matches = room.players.map(p => (p.shot ? `${p.shot.match}%` : '-')).join(', ');
     log(`[HUNT] Room ${room.code}: ${room.target} in round ${room.round}: ${matches}`);
@@ -86,7 +76,7 @@ const attachHuntGame = (namespace, {
   const hurryIfAllShot = (room) => {
     if (room.phase !== 'SEARCH' || room.endsAt - Date.now() <= lastCallMs) return;
     const searching = room.players.filter(p => p.socket && p.isReady);
-    if (searching.length > 0 && searching.every(p => p.shot)) setTimer(room, lastCallMs, endRound);
+    if (searching.length > 0 && searching.every(p => p.shot)) startTimer(room, lastCallMs, endRound);
   };
 
   const listen = ({ onSeated, onHost }) => {

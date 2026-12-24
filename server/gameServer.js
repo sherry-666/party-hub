@@ -2,22 +2,18 @@ const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
 const cors = require('cors');
+const compression = require('compression');
 const path = require('path');
 const wordsData = require('../src/assets/spy/words_comprehensive.json');
 const musicPairsData = require('./music_pairs.json');
+const { isObject, isId, clamp, parseUser, generateRoomCode } = require('./common');
+const { attachPaintGame } = require('./paintGame');
 
 const DIST_DIR = path.join(__dirname, '../dist');
 const AUDIO_BASE_PATH = '/audio/music-spy/';
-const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // Excluded O, 0, I, 1 for clarity
 const MIN_PLAYERS = 3;
-const MAX_NAME_LENGTH = 20;
-const MAX_ID_LENGTH = 100;
 
 // --- Pure helpers ---
-
-const isObject = (value) => value !== null && typeof value === 'object';
-const isId = (value) => typeof value === 'string' && value.length > 0 && value.length <= MAX_ID_LENGTH;
-const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
 
 // Fisher-Yates. `sort(() => 0.5 - Math.random())` is not uniform: it made the
 // host (always first in the list) the spy far more often than anyone else.
@@ -109,10 +105,12 @@ const drawCards = (gameType, settings) => {
 const createGameServer = ({
   disconnectGraceMs = 120000, // How long a dropped player keeps their seat
   emptyRoomTtlMs = 120000,
+  paint = {}, // Overrides for the wall painting game, see attachPaintGame
   log = console.log
 } = {}) => {
   const app = express();
   app.use(cors());
+  app.use(compression()); // The AR engine alone is 6.5 MB uncompressed
   app.use(express.static(DIST_DIR));
   // Catch-all route to serve index.html for client-side routing. A path with a
   // file extension is a missing asset, not a page.
@@ -316,20 +314,6 @@ const createGameServer = ({
     if (!room.hostUserId) room.hostUserId = user.userId;
   };
 
-  const generateRoomCode = () => {
-    let code;
-    do {
-      code = Array.from({ length: 4 }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join('');
-    } while (rooms.has(code));
-    return code;
-  };
-
-  const parseUser = (userData) => {
-    if (!isObject(userData) || !isId(userData.userId) || !isId(userData.secret) || typeof userData.name !== 'string') return null;
-    const name = userData.name.trim().slice(0, MAX_NAME_LENGTH);
-    return name ? { userId: userData.userId, secret: userData.secret, name } : null;
-  };
-
   io.on('connection', (socket) => {
     const fail = (code) => socket.emit('error', { code });
 
@@ -365,7 +349,7 @@ const createGameServer = ({
       leaveRooms(user.userId, user.secret);
 
       const room = {
-        code: generateRoomCode(),
+        code: generateRoomCode(rooms),
         gameType: gameType === 'music' ? 'music' : 'word',
         players: [],
         hostUserId: null,
@@ -458,7 +442,9 @@ const createGameServer = ({
     });
   });
 
-  return { app, server, io, rooms };
+  const paintRooms = attachPaintGame(io.of('/paint'), { disconnectGraceMs, log, ...paint });
+
+  return { app, server, io, rooms, paintRooms };
 };
 
 module.exports = { createGameServer, resolveRoleCounts, shuffle };

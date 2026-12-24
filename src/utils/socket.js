@@ -5,10 +5,13 @@ import { io } from 'socket.io-client';
 const SOCKET_URL = import.meta.env.VITE_SOCKET_URL
   || (import.meta.env.PROD ? window.location.origin : `http://${window.location.hostname}:3002`);
 
-export const socket = io(SOCKET_URL, {
+const OPTIONS = {
   autoConnect: false,
   reconnection: true,
   reconnectionAttempts: Infinity, // A phone can be locked for longer than any fixed limit
   reconnectionDelay: 1000,
   reconnectionDelayMax: 3000,
-});
+};
+
+export const socket = io(SOCKET_URL, OPTIONS);
+export const paintSocket = io(`${SOCKET_URL}/paint`, OPTIONS);

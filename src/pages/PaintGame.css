@@ -1,0 +1,157 @@
+.paint-players { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+
+.paint-chip {
+  padding: 4px 12px;
+  border: 2px solid;
+  border-radius: 50px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: rgba(15, 23, 42, 0.6);
+}
+.paint-chip.offline { opacity: 0.45; }
+
+.paint-intro { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+.paint-intro ol { padding-left: 22px; line-height: 1.7; }
+.paint-small { font-size: 0.75rem; color: var(--text-muted); }
+.paint-small a { color: inherit; }
+.paint-error { color: #ffb4a8; font-weight: 600; }
+
+/* --- Camera view: everything lies on top of the page --- */
+
+.paint-ar {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: #000;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+/* Not display: none, the canvas has to have its size before the camera starts */
+.paint-ar.hidden { visibility: hidden; pointer-events: none; }
+.paint-ar canvas { display: block; width: 100%; height: 100%; }
+
+.paint-top {
+  position: absolute;
+  top: calc(10px + env(safe-area-inset-top));
+  left: 10px;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.paint-code { font-weight: 800; letter-spacing: 3px; text-shadow: 0 1px 4px #000; }
+.paint-timer { margin-left: auto; font-size: 2rem; font-weight: 800; text-shadow: 0 1px 6px #000; }
+
+.paint-scores { display: flex; justify-content: center; gap: 6px; }
+.paint-score { padding: 4px 12px; border-radius: 50px; font-weight: 800; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+
+.paint-crosshair {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.paint-crosshair i {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  margin: -22px;
+  border: 4px solid;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(0, 0, 0, 0.5);
+}
+.paint-crosshair i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 6px;
+  height: 6px;
+  margin: auto;
+  border-radius: 50%;
+  background: #fff;
+}
+.paint-crosshair.blocked i { opacity: 0.4; border-style: dashed; }
+.paint-crosshair.spraying i { animation: paint-spray 0.2s infinite alternate; }
+@keyframes paint-spray { to { transform: scale(0.75); } }
+.paint-crosshair span {
+  position: absolute;
+  top: 32px;
+  left: 0;
+  width: max-content;
+  max-width: 80vw;
+  transform: translateX(-50%);
+  text-align: center;
+  font-weight: 600;
+  text-shadow: 0 1px 4px #000, 0 0 2px #000;
+}
+
+/* The whole screen sprays; the label only says so */
+.paint-trigger {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: calc(60px + env(safe-area-inset-bottom));
+  touch-action: none;
+}
+.paint-trigger span {
+  padding: 14px 36px;
+  border-radius: 50px;
+  background: rgba(15, 23, 42, 0.65);
+  font-size: 1.1rem;
+  font-weight: 800;
+  pointer-events: none;
+}
+
+.paint-sheet {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: calc(10px + env(safe-area-inset-bottom));
+  max-width: 520px;
+  max-height: 46%;
+  margin: 0 auto;
+  padding: 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: center;
+  touch-action: pan-y;
+}
+.paint-sheet .btn { text-decoration: none; }
+
+.paint-links { display: flex; justify-content: center; gap: 20px; }
+.paint-links button {
+  padding: 8px;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  text-decoration: underline;
+}
+
+.paint-touch {
+  position: absolute;
+  inset: 0;
+  padding: 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  text-align: center;
+  line-height: 1.6;
+  background: rgba(15, 23, 42, 0.92);
+}
+.paint-touch-icon { font-size: 3rem; }
+
+.paint-report { width: 100%; font-size: 0.85rem; border-collapse: collapse; }
+.paint-report th { color: var(--text-muted); font-weight: 600; }
+.paint-report th, .paint-report td { padding: 4px; }

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { deleteCookie, getCookie, getJsonCookie, setCookie } from '../utils/cookieUtils';
-import { createId } from '../utils/createId';
+import { deleteCookie, getCookie, setCookie } from '../utils/cookieUtils';
 import { socket } from '../utils/socket';
+import { loadUser, saveUser } from '../utils/user';
 
 const ROOM_COOKIES = { word: 'active_room_code', music: 'active_room_code_music' };
 
@@ -9,19 +9,6 @@ const ERROR_KEYS = {
   ROOM_NOT_FOUND: 'errors.roomNotFound',
   WRONG_GAME_MODE: 'errors.wrongGameMode',
   SESSION_REPLACED: 'errors.sessionReplaced',
-};
-
-// `secret` proves to the server that this browser owns the seat; other players
-// only ever see `id`.
-const saveUser = ({ name, id, secret }) => {
-  const user = { name, id: id || createId(), secret: secret || createId() };
-  setCookie('user_info', user, 30);
-  return user;
-};
-
-const loadUser = () => {
-  const stored = getJsonCookie('user_info');
-  return stored?.name ? saveUser(stored) : null;
 };
 
 // Everything the two spy games share: who I am, my connection and my room.

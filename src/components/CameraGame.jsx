@@ -15,11 +15,11 @@ const PlayerName = ({ player, myId }) => {
   return <>{player.name}{player.userId === myId && ` ${t('spy.game.me')}`}</>;
 };
 
-export const PlayerChips = ({ players, myId, isDone = p => p.isReady }) => (
+export const PlayerChips = ({ players, myId, before, isDone = p => p.isReady }) => (
   <div className="cam-players">
     {players.map(p => (
       <span key={p.userId} className={`cam-chip ${p.isOnline ? '' : 'offline'}`}>
-        {p.isHost && '👑 '}<PlayerName player={p} myId={myId} /> {isDone(p) ? '✅' : '⏳'}
+        {before?.(p)}{p.isHost && '👑 '}<PlayerName player={p} myId={myId} /> {isDone(p) ? '✅' : '⏳'}
       </span>
     ))}
   </div>
@@ -58,11 +58,12 @@ export const AgainButton = ({ isHost, send }) => {
 };
 
 // With the camera on: try it out, pick how long to play, and start.
-export const StartPanel = ({ room, myId, hint, options, option, onOption, labelOf, canStart, onStart }) => {
+export const StartPanel = ({ room, myId, before, hint, options, option, onOption, labelOf, canStart, onStart, children }) => {
   const { t } = useTranslation();
   return (
     <div className="cam-sheet glass-card">
-      <PlayerChips players={room.players} myId={myId} />
+      <PlayerChips players={room.players} myId={myId} before={before} />
+      {children}
       <p>{hint}</p>
       {room.players.find(p => p.userId === myId).isHost ? (
         <>
@@ -85,7 +86,7 @@ export const StartPanel = ({ room, myId, hint, options, option, onOption, labelO
 
 // Before the camera is on: the room code, who is here, how to play (the texts in
 // `${game}.steps`), and the button that asks for the camera.
-const Lobby = ({ game, steps, room, myId, camera, onLeave }) => {
+const Lobby = ({ game, steps, room, myId, camera, onOpen, onLeave }) => {
   const { t } = useTranslation();
   return (
     <div className="waiting-container">
@@ -99,7 +100,7 @@ const Lobby = ({ game, steps, room, myId, camera, onLeave }) => {
       <PlayerChips players={room.players} myId={myId} />
       <div className="cam-intro glass-card">
         {camera.errorCode && <p className="cam-error" role="alert">{t(`camera.errors.${camera.errorCode}`)}</p>}
-        <button className="btn btn-primary btn-lg" disabled={camera.isStarting} onClick={camera.start}>
+        <button className="btn btn-primary btn-lg" disabled={camera.isStarting} onClick={onOpen}>
           {t(camera.isStarting ? 'camera.starting' : 'camera.open')}
         </button>
         <p>{t(`${game}.solo`)}</p>
@@ -113,17 +114,23 @@ const Lobby = ({ game, steps, room, myId, camera, onLeave }) => {
 };
 
 // The camera picture over the whole screen with `children` on top, or the lobby as long
-// as the camera is off. `camera` comes from useCamera.
-export const CameraStage = ({ game, steps, room, myId, camera, connected, title, onLeave, children }) => {
+// as the camera is off. `camera` comes from useCamera, `zoom` enlarges its middle.
+export const CameraStage = ({
+  game, steps, room, myId, camera, connected, title, zoom = 1, onOpen = () => camera.start(), onLeave, children
+}) => {
   const { t } = useTranslation();
+  const isShown = camera.isOn || camera.isSwitching;
   return (
     <>
-      {!camera.isOn && <Lobby game={game} steps={steps} room={room} myId={myId} camera={camera} onLeave={onLeave} />}
-      <div className={`cam-stage ${camera.isOn ? '' : 'hidden'}`}>
-        <video ref={camera.videoRef} playsInline muted />
-        {camera.isOn && (
+      {!isShown && <Lobby game={game} steps={steps} room={room} myId={myId} camera={camera} onOpen={onOpen} onLeave={onLeave} />}
+      <div className={`cam-stage ${isShown ? '' : 'hidden'}`}>
+        <video
+          ref={camera.videoRef} playsInline muted
+          style={{ transform: camera.isReady ? `scale(${zoom})` : 'scaleX(-1)' }} // A selfie looks right like in a mirror
+        />
+        {isShown && (
           <>
-            {children}
+            {camera.isOn ? children : <div className="cam-controls">{t('camera.starting')}</div>}
             <div className="cam-top">
               <button className="btn btn-secondary btn-sm" aria-label={t('spy.waiting.leaveRoom')} onClick={onLeave}>✕</button>
               <span className="cam-title">{title}</span>

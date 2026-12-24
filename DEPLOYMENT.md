@@ -35,8 +35,13 @@ This project is now configured as a **single, unified service** where the Node.j
 ## Face Shootout
 
 - Needs the camera, so it only works over `https://` (or on `localhost`).
-- Faces are found on the phone with MediaPipe (`@mediapipe/tasks-vision`, Apache-2.0). `vite.config.js` copies its engine to `/vision`; the model is `public/vision/blaze_face_full_range.tflite`, from `https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_full_range/float16/latest/`. It only finds faces, it does not recognize people.
-- The photos of a round are kept in the server's memory until the next round starts or the room closes. They are never written to disk or to the log.
+- Faces are found and described on the phone with MediaPipe (`@mediapipe/tasks-vision`, Apache-2.0). `vite.config.js` copies its engine to `/vision`. The models are in `public/vision`:
+    - `blaze_face_full_range.tflite` finds faces. From `https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_full_range/float16/latest/`.
+    - `mobilefacenet.tflite` turns a face into 192 numbers. MobileFaceNet from `github.com/sirius-ai/MobileFaceNet_TF` (Apache-2.0), as shipped in the npm package `face-liveness-recognition` 1.2.1; changed: weights converted to float16, and the metadata added that MediaPipe asks for.
+- The server compares those numbers with the ones from the selfies (`server/likeness.js`). What it is not sure about is left to the host.
+- Selfies, their numbers and the photos of a round are kept in the server's memory only: selfies until the player leaves, photos until the next round starts or the room closes. They are never written to disk or to the log.
+- Weapons are in `src/shootout/weapons.json`.
+- To see how many faces were not recognized, look for `[SHOOTOUT]` in the server log.
 
 ## AR Wall Painting (test version)
 - Lives at `/paint`.

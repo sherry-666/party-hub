@@ -6,12 +6,13 @@ export class CameraError extends Error {
 }
 
 // Has to be called from a tap. Shows the camera in `video`; resolves to a function that
-// turns it off. onLost is called when the phone takes the camera away.
-export const openCamera = async (video, onLost, size = {}) => {
+// turns it off. onLost is called when the phone takes the camera away. `facing` is
+// "environment" for the camera on the back or "user" for the one on the front.
+export const openCamera = async (video, { onLost, facing, size }) => {
   if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) throw new CameraError('INSECURE');
   let stream;
   try {
-    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, ...size } });
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facing }, ...size } });
     video.srcObject = stream;
     await video.play();
   } catch (error) {
@@ -28,6 +29,6 @@ export const openCamera = async (video, onLost, size = {}) => {
     document.removeEventListener('visibilitychange', onVisible);
     track.removeEventListener('ended', onLost);
     stream.getTracks().forEach(t => t.stop());
-    video.srcObject = null;
+    if (video.srcObject === stream) video.srcObject = null; // The other camera may be on already
   };
 };

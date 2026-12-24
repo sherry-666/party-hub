@@ -1,6 +1,6 @@
-/* The scope. What the detector looks at follows its size, see VIEW_SIZE in scope.js. */
+/* The scope. What the detector looks at follows its size, see scope.js. */
 .shoot-scope {
-  --size: min(62vw, 44vh);
+  --size: min(calc(var(--scope) * 100vw), calc(var(--scope) * 68vh));
   --line: rgba(255, 255, 255, 0.85);
   position: absolute;
   top: 50%;
@@ -33,6 +33,10 @@
 }
 
 .shoot-fire {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   width: 112px;
   height: 112px;
   border: 5px solid #fff;
@@ -44,7 +48,9 @@
   font-weight: 800;
   cursor: pointer;
   touch-action: none;
+  -webkit-touch-callout: none;
 }
+.shoot-fire small { font-size: 0.8rem; }
 .shoot-fire:active { transform: scale(0.94); }
 .shoot-fire.reloading { animation: shoot-reload var(--reload) linear; }
 @keyframes shoot-reload {
@@ -53,8 +59,21 @@
 }
 
 /* Practice shots in the lobby, where the panel takes up the bottom */
-.shoot-practice { position: absolute; right: 10px; top: calc(62px + env(safe-area-inset-top)); }
+.shoot-practice {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: calc(62px + env(safe-area-inset-top));
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.shoot-practice .btn { max-width: 27vw; padding: 8px; white-space: normal; }
 .shoot-practice .shoot-fire { width: 76px; height: 76px; font-size: 1rem; }
+
+@media (orientation: landscape) {
+  .cam-controls .shoot-fire { position: absolute; right: 10px; bottom: 0; } /* Not over the scope */
+}
 
 .shoot-me { background: #e0342b; }
 
@@ -67,11 +86,14 @@
   flex-direction: column;
   align-items: center;
   gap: 4px;
+  width: 38vw;
   font-weight: 800;
+  text-align: center;
   text-shadow: 0 1px 4px #000;
   animation: shoot-shot 1.6s forwards;
   pointer-events: none;
 }
+.shoot-shot.waiting { animation: none; font-size: 0.85rem; }
 .shoot-shot.hit { color: #7ee787; }
 .shoot-shot img { width: 96px; border: 4px solid #fff; border-radius: 10px; }
 @keyframes shoot-shot {
@@ -81,7 +103,106 @@
   100% { opacity: 0; }
 }
 
+.shoot-got-hit {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: radial-gradient(transparent 30%, rgba(224, 20, 20, 0.85));
+  color: #fff;
+  font-size: 1.6rem;
+  font-weight: 800;
+  text-align: center;
+  text-shadow: 0 1px 6px #000;
+  animation: shoot-got-hit 1.5s forwards;
+  pointer-events: none;
+}
+@keyframes shoot-got-hit {
+  0%, 60% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.shoot-weapons { display: flex; justify-content: center; gap: 8px; }
+.shoot-weapons button {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 2px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.6);
+  color: #fff;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.shoot-weapons span { font-size: 1.5rem; line-height: 1.2; }
+.shoot-weapons button.chosen { border-color: #fff; background: #e0342b; }
+.shoot-weapons.small {
+  position: absolute;
+  z-index: 1; /* Over the empty sides of the controls */
+  left: 10px;
+  bottom: calc(60px + env(safe-area-inset-bottom));
+  flex-direction: column;
+}
+.shoot-weapons.small button { width: 48px; padding: 4px 0; }
+
+/* Where to put the face for the selfie, with the progress around it */
+.shoot-mirror {
+  --size: min(74vw, 46vh);
+  position: absolute;
+  top: calc(70px + env(safe-area-inset-top));
+  left: 50%;
+  width: var(--size);
+  height: var(--size);
+  margin-left: calc(var(--size) / -2);
+  border-radius: 50%;
+  box-shadow: 0 0 0 200vmax rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+}
+.shoot-mirror::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(#7ee787 calc(var(--progress) * 360deg), rgba(255, 255, 255, 0.7) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px));
+}
+
+.shoot-face {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+  vertical-align: middle;
+}
+.cam-chip .shoot-face { margin-right: 6px; }
+.shoot-face img { width: 100%; height: 100%; object-fit: cover; }
+
+.shoot-judge { display: flex; gap: 12px; padding: 12px; border: 2px solid #ffb454; border-radius: 14px; text-align: left; }
+.shoot-judge > img { width: 38%; align-self: flex-start; border-radius: 10px; }
+.shoot-judge > div { flex: 1; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 8px; }
+.shoot-judge strong { width: 100%; overflow-wrap: anywhere; }
+
 .shoot-over { max-height: 86%; }
+.shoot-over > * { flex: none; }
+.shoot-tally { margin-top: 2px; font-size: 0.8rem; text-align: left; color: var(--text-muted); }
 .shoot-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: 6px; margin-top: 8px; }
 .shoot-photos:empty { display: none; }
-.shoot-photos img { width: 100%; aspect-ratio: 1; border-radius: 8px; }
+.shoot-photos button { min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 0.72rem; }
+.shoot-photos button:enabled { cursor: pointer; }
+.shoot-photos img { display: block; width: 100%; aspect-ratio: 1; border-radius: 8px; }
+.shoot-photos span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shoot-photos .uncounted { opacity: 0.55; }

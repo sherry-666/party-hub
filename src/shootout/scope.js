@@ -1,60 +1,48 @@
-export const RELOAD_MS = 1200; // As in server/shootoutGame.js
+import { describeFace, findFaces, lookCloser, photoOf } from './faces.js'; // With .js, because the tests load this in Node
 
-const VIEW_SIZE = 1.3; // What the detector sees, in scope widths: a face at the edge needs its surroundings
+const VIEW_MARGIN = 1.3; // The detector sees more than the scope: a face at the edge needs its surroundings
+const MIN_VIEW = 0.65; // Share of the screen's width, or a close face would not fit in
 const MAX_VIEW_PIXELS = 640;
 const LOOK_PAUSE_MS = 70; // Leaves the phone time for the picture and the buttons
-const PHOTO_PIXELS = 200;
-const PHOTO_MARGIN = 2; // Photo width in face widths
-const PHOTO_LIFT = 0.15; // The detector's box ends at the forehead; this makes room for the hair
 const MEMORY_MS = 300; // Pressing the button shakes the phone, so a face seen just before still counts
+const MIN_FACE_PIXELS = 20; // Below that, not even a person could tell who it is
+const MAX_FACES = 5;
 
-// The face closest to the middle, if its centre is inside the scope: { x, y, size } in
-// pixels of the square view, or null.
-export const faceInScope = (detections, viewPixels) => {
-  const middle = viewPixels / 2;
-  const [closest] = detections
-    .map(({ boundingBox: box }) => {
-      const x = box.originX + box.width / 2;
-      const y = box.originY + box.height / 2;
-      return { x, y, size: Math.max(box.width, box.height), distance: Math.hypot(x - middle, y - middle) };
-    })
-    .sort((a, b) => a.distance - b.distance);
-  return closest && closest.distance <= middle / VIEW_SIZE ? closest : null;
-};
+// The faces whose middle is within `radius` of the middle of the view, closest first
+export const facesInScope = (faces, viewPixels, radius) => faces
+  .map(face => ({ ...face, distance: Math.hypot(face.x - viewPixels / 2, face.y - viewPixels / 2) }))
+  .filter(face => face.distance <= radius)
+  .sort((a, b) => a.distance - b.distance);
 
 // Watches the part of the video behind `ring` (the scope, in the middle of the video) and
-// calls onAim(whether there is a face in it) after every look. fire() resolves to a photo
-// of that face, or to null.
-export const createScope = (video, ring, detector, onAim) => {
-  const view = document.createElement('canvas');
-  const viewContext = view.getContext('2d', { willReadFrequently: true });
-  const photo = document.createElement('canvas');
-  photo.width = PHOTO_PIXELS;
-  photo.height = PHOTO_PIXELS;
-  const photoContext = photo.getContext('2d');
-  let seenAt = -Infinity; // When the face in `photo` was seen
+// calls onAim(whether there is a face in it) after every look. fire() resolves to what was
+// caught: [{ photo, face }] with a JPEG and a description of the face.
+export const createScope = ({ video, ring, zoom, catchesAll, recognition: { detector, embedder }, onAim }) => {
+  const newView = () => document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  let view = newView();
+  let seen = { view: newView(), faces: [], at: -Infinity }; // The last look with a face in the scope
   let timer = null;
 
   const look = () => {
     const { videoWidth, videoHeight, clientWidth, clientHeight } = video;
     if (video.readyState < 2 || video.paused || !videoWidth || !clientWidth) return false;
     // The video fills its element (object-fit: cover)
-    const zoom = Math.max(clientWidth / videoWidth, clientHeight / videoHeight);
-    const size = Math.min(ring.clientWidth * VIEW_SIZE / zoom, videoWidth, videoHeight);
+    const scale = Math.max(clientWidth / videoWidth, clientHeight / videoHeight) * zoom;
+    const width = Math.max(ring.clientWidth * VIEW_MARGIN, clientWidth * MIN_VIEW);
+    const size = Math.min(width / scale, videoWidth, videoHeight);
     const pixels = Math.min(MAX_VIEW_PIXELS, Math.round(size));
-    if (view.width !== pixels) {
-      view.width = pixels;
-      view.height = pixels;
+    const { canvas } = view;
+    if (canvas.width !== pixels) {
+      canvas.width = pixels;
+      canvas.height = pixels;
     }
-    viewContext.drawImage(video, (videoWidth - size) / 2, (videoHeight - size) / 2, size, size, 0, 0, pixels, pixels);
-    const face = faceInScope(detector.detect(view).detections, pixels);
-    if (!face) return false;
-    const width = face.size * PHOTO_MARGIN;
-    photoContext.fillRect(0, 0, PHOTO_PIXELS, PHOTO_PIXELS); // JPEG has no transparency
-    photoContext.drawImage(
-      view, face.x - width / 2, face.y - width / 2 - face.size * PHOTO_LIFT, width, width, 0, 0, PHOTO_PIXELS, PHOTO_PIXELS
-    );
-    seenAt = performance.now();
+    view.drawImage(video, (videoWidth - size) / 2, (videoHeight - size) / 2, size, size, 0, 0, pixels, pixels);
+    const radius = ring.clientWidth / 2 / scale * pixels / size;
+    const faces = facesInScope(findFaces(detector, canvas), pixels, radius).filter(face => face.size >= MIN_FACE_PIXELS);
+    if (faces.length === 0) return false;
+    const spare = seen.view;
+    seen = { view, faces, at: performance.now() };
+    view = spare;
     return true;
   };
 
@@ -65,10 +53,14 @@ export const createScope = (video, ring, detector, onAim) => {
   keepLooking();
 
   return {
-    fire: async () => {
+    fire: () => {
       look();
-      if (performance.now() - seenAt > MEMORY_MS) return null;
-      return new Promise(resolve => { photo.toBlob(resolve, 'image/jpeg', 0.75); });
+      if (performance.now() - seen.at > MEMORY_MS) return Promise.resolve([]);
+      const { canvas } = seen.view;
+      return Promise.all(seen.faces.slice(0, catchesAll ? MAX_FACES : 1).map(async (face) => {
+        const description = describeFace(embedder, canvas, lookCloser(detector, canvas, face));
+        return { photo: await photoOf(canvas, face), face: description };
+      }));
     },
     stop: () => clearTimeout(timer),
   };

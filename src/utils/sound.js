@@ -40,6 +40,10 @@ export const playShot = () => {
   oscillator.stop(start + 0.2);
 };
 
+export const playGotHit = () => {
+  beep(220, 0.2, 0.5);
+  beep(150, 0.35, 0.5, 0.15);
+};
 export const playWaiting = () => beep(440, 0.08, 0.15);
 export const playDone = () => {
   beep(880, 0.15, 0.5);

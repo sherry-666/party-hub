@@ -3,13 +3,14 @@ import { openCamera } from '../utils/camera';
 import { unlockSound } from '../utils/sound';
 import { useWakeLock } from './useWakeLock';
 
-// The camera of a player in a room, for a <video ref={videoRef}>. Tells the server with
-// `ready` whether it is on. `load` can fetch what else is needed before the game can be
-// played; its result is `loaded` while the camera is on. `size` is what to ask of the
-// camera, such as { width: { ideal: 1920 } }.
+// The camera of a player in a room, for a <video ref={videoRef}>. start("user") opens the
+// one on the front, for a selfie; start() the one on the back, to play. Tells the server
+// with `ready` whether that one is on. `load` can fetch what else is needed before the game
+// can be played; its result is `loaded` while the camera is on. `size` is what to ask of
+// the camera, such as { width: { ideal: 1920 } }. `isSwitching`: from one to the other.
 export const useCamera = ({ connected, send, load, size }) => {
   const videoRef = useRef(null);
-  const [camera, setCamera] = useState({ status: 'OFF' }); // OFF (errorCode) | STARTING | ON (close, loaded)
+  const [camera, setCamera] = useState({ status: 'OFF' }); // OFF (errorCode) | STARTING (isSwitching) | ON (facing, close, loaded)
   const isOn = camera.status === 'ON';
 
   const isMounted = useRef(true); // The room can be left while the phone still asks for permission
@@ -18,13 +19,15 @@ export const useCamera = ({ connected, send, load, size }) => {
     return () => { isMounted.current = false; };
   }, []);
 
-  const start = async () => {
+  const start = async (facing = 'environment') => {
     unlockSound();
-    setCamera({ status: 'STARTING' });
-    const opening = openCamera(videoRef.current, () => setCamera({ status: 'OFF', errorCode: 'CAMERA' }), size);
+    camera.close?.(); // Phones cannot have both on
+    setCamera({ status: 'STARTING', isSwitching: isOn });
+    const onLost = () => setCamera({ status: 'OFF', errorCode: 'CAMERA' });
+    const opening = openCamera(videoRef.current, { onLost, facing, size });
     try {
       const [close, loaded] = await Promise.all([opening, load?.()]);
-      if (isMounted.current) setCamera({ status: 'ON', close, loaded });
+      if (isMounted.current) setCamera({ status: 'ON', facing, close, loaded });
       else close();
     } catch (error) {
       opening.then(close => close(), () => {}); // Only the rest could not be loaded
@@ -36,7 +39,17 @@ export const useCamera = ({ connected, send, load, size }) => {
   useEffect(() => camera.close, [camera]); // Turns it off when it is replaced or the room is left
   useWakeLock(isOn);
   // A reloaded page is still seated on the server, but its camera is off.
-  useEffect(() => { if (connected) send('ready', { isReady: isOn }); }, [connected, isOn, send]);
+  const isReady = isOn && camera.facing === 'environment';
+  useEffect(() => { if (connected) send('ready', { isReady }); }, [connected, isReady, send]);
 
-  return { videoRef, isOn, isStarting: camera.status === 'STARTING', errorCode: camera.errorCode, loaded: camera.loaded, start };
+  return {
+    videoRef,
+    isOn,
+    isReady,
+    isStarting: camera.status === 'STARTING',
+    isSwitching: camera.isSwitching === true,
+    errorCode: camera.errorCode,
+    loaded: camera.loaded,
+    start
+  };
 };

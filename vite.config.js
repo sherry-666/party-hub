@@ -46,7 +46,7 @@ const arEngine = servePackageFiles({
   }
 })
 
-// Shootout. The model that finds the faces is in public/vision.
+// Shootout. The models are in public/vision.
 const faceDetection = servePackageFiles({
   folder: 'vision',
   source: packageDir('@mediapipe/tasks-vision'),

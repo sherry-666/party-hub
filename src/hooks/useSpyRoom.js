@@ -21,6 +21,9 @@ export const useSpyRoom = (gameType) => {
   const [errorKey, setErrorKey] = useState(null);
   // False once we chose to leave, so a state that was still on its way is ignored.
   const inRoom = useRef(false);
+  // True while going back to the room from last time. Nobody asked for that just now,
+  // so if the room is gone by then, the menu simply shows.
+  const isReturning = useRef(false);
 
   const forgetRoom = useCallback(() => {
     inRoom.current = false;
@@ -41,11 +44,14 @@ export const useSpyRoom = (gameType) => {
         setConnected(true);
         // Page load, or the connection came back: take our seat again.
         const code = getCookie(roomCookie);
-        if (code) enterRoom('join-room', { gameCode: code });
+        if (!code) return;
+        isReturning.current ||= !inRoom.current;
+        enterRoom('join-room', { gameCode: code });
       },
       disconnect: () => setConnected(false),
       'room-state': (state) => {
         if (!inRoom.current) return;
+        isReturning.current = false;
         setCookie(roomCookie, state.gameCode, 1);
         setRoom(state);
       },
@@ -56,6 +62,7 @@ export const useSpyRoom = (gameType) => {
           setRoom(null);
         } else if (code === 'ROOM_NOT_FOUND' || code === 'WRONG_GAME_MODE') {
           forgetRoom();
+          if (isReturning.current) return;
         }
         setErrorKey(ERROR_KEYS[code] || 'errors.unknown');
       },
@@ -92,9 +99,13 @@ export const useSpyRoom = (gameType) => {
     confirmName: (name) => setUser(saveUser({ name: name.trim() })),
     hostRoom: (settings) => {
       deleteCookie(roomCookie);
+      isReturning.current = false;
       enterRoom('create-room', { settings });
     },
-    joinRoom: (gameCode) => enterRoom('join-room', { gameCode }),
+    joinRoom: (gameCode) => {
+      isReturning.current = false;
+      enterRoom('join-room', { gameCode });
+    },
     leaveRoom: () => {
       socket.emit('leave-room', { userId: user.id, secret: user.secret });
       forgetRoom();

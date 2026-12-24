@@ -19,6 +19,9 @@ export const useGameRoom = ({ socket, cookie, errorKeys, onState, listeners }) =
   const [connected, setConnected] = useState(false);
   const [errorKey, setErrorKey] = useState(null);
   const inRoom = useRef(false); // False once we chose to leave, so late messages are ignored
+  // True while going back to the room from last time. Nobody asked for that just now,
+  // so if the room is gone by then, the menu simply shows.
+  const isReturning = useRef(false);
 
   const forgetRoom = useCallback(() => {
     inRoom.current = false;
@@ -37,11 +40,14 @@ export const useGameRoom = ({ socket, cookie, errorKeys, onState, listeners }) =
       connect: () => {
         setConnected(true);
         const code = getCookie(cookie);
-        if (code) enterRoom('join-room', { gameCode: code });
+        if (!code) return;
+        isReturning.current ||= !inRoom.current;
+        enterRoom('join-room', { gameCode: code });
       },
       disconnect: () => setConnected(false),
       state: (state) => {
         if (!inRoom.current) return;
+        isReturning.current = false;
         setCookie(cookie, state.gameCode, 1);
         onState?.(state);
         // Clocks differ between phones, so the server sends how long is left
@@ -53,6 +59,7 @@ export const useGameRoom = ({ socket, cookie, errorKeys, onState, listeners }) =
           setRoom(null);
         } else if (code === 'ROOM_NOT_FOUND' || code === 'ROOM_FULL') {
           forgetRoom();
+          if (isReturning.current) return;
         }
         setErrorKey(errorKeys?.[code] || ERROR_KEYS[code] || 'errors.unknown');
       },
@@ -87,9 +94,13 @@ export const useGameRoom = ({ socket, cookie, errorKeys, onState, listeners }) =
     confirmName: (name) => setUser(saveUser({ name: name.trim() })),
     hostRoom: () => {
       deleteCookie(cookie);
+      isReturning.current = false;
       enterRoom('create-room');
     },
-    joinRoom: (gameCode) => enterRoom('join-room', { gameCode }),
+    joinRoom: (gameCode) => {
+      isReturning.current = false;
+      enterRoom('join-room', { gameCode });
+    },
     leaveRoom: () => {
       socket.emit('leave-room', { userId: user.id, secret: user.secret });
       forgetRoom();

@@ -28,6 +28,9 @@ export const useDrawRoom = (drawing) => {
   const [connected, setConnected] = useState(false);
   const [errorKey, setErrorKey] = useState(null);
   const inRoom = useRef(false); // False once we chose to leave, so late messages are ignored
+  // True while going back to the room from last time. Nobody asked for that just now,
+  // so if the room is gone by then, the menu simply shows.
+  const isReturning = useRef(false);
 
   const forgetRoom = useCallback(() => {
     inRoom.current = false;
@@ -46,11 +49,14 @@ export const useDrawRoom = (drawing) => {
       connect: () => {
         setConnected(true);
         const code = getCookie(ROOM_COOKIE);
-        if (code) enterRoom('join-room', { gameCode: code });
+        if (!code) return;
+        isReturning.current ||= !inRoom.current;
+        enterRoom('join-room', { gameCode: code });
       },
       disconnect: () => setConnected(false),
       state: (state) => {
         if (!inRoom.current) return;
+        isReturning.current = false;
         setCookie(ROOM_COOKIE, state.gameCode, 1);
         setRoom({ ...state, turn: withDeadlines(state.turn) });
       },
@@ -63,6 +69,7 @@ export const useDrawRoom = (drawing) => {
           setRoom(null);
         } else if (code === 'ROOM_NOT_FOUND' || code === 'ROOM_FULL') {
           forgetRoom();
+          if (isReturning.current) return;
         }
         setErrorKey(ERROR_KEYS[code] || 'errors.unknown');
       },
@@ -95,9 +102,13 @@ export const useDrawRoom = (drawing) => {
     confirmName: (name) => setUser(saveUser({ name: name.trim() })),
     hostRoom: (settings) => {
       deleteCookie(ROOM_COOKIE);
+      isReturning.current = false;
       enterRoom('create-room', { settings });
     },
-    joinRoom: (gameCode) => enterRoom('join-room', { gameCode }),
+    joinRoom: (gameCode) => {
+      isReturning.current = false;
+      enterRoom('join-room', { gameCode });
+    },
     leaveRoom: () => {
       socket.emit('leave-room', { userId: user.id, secret: user.secret });
       forgetRoom();

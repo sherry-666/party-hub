@@ -10,15 +10,22 @@ const { isObject, isId, clamp, shuffle, parseUser, generateRoomCode } = require(
 const { attachHuntGame } = require('./huntGame');
 const { attachPaintGame } = require('./paintGame');
 const { attachDrawGame } = require('./drawGame');
+const sketchGame = require('./sketchGame');
 
 const DIST_DIR = path.join(__dirname, '../dist');
 const AUDIO_BASE_PATH = '/audio/music-spy/';
 const MIN_PLAYERS = 3;
+const GAME_TYPES = ['word', 'music', 'sketch'];
 
 // --- Pure helpers ---
 
 const categoriesFor = (language) => wordsData.categories.filter(c => c.language === language);
-const defaultCategoryNames = (language) => categoriesFor(language).filter(c => !c.adult).map(c => c.name);
+const categoryNames = (gameType, language) => (gameType === 'sketch'
+  ? sketchGame.CATEGORIES
+  : categoriesFor(language).map(c => c.name));
+const defaultCategoryNames = (gameType, language) => (gameType === 'sketch'
+  ? sketchGame.DEFAULT_CATEGORIES
+  : categoriesFor(language).filter(c => !c.adult).map(c => c.name));
 
 // How many spies/blanks a game of this size gets. In auto mode the counts follow
 // the number of players; otherwise the host's choice is capped so that spies are
@@ -37,7 +44,7 @@ const resolveRoleCounts = (settings, playerCount) => {
 };
 
 // Only known, well-formed settings make it into a room.
-const applySettings = (current, incoming, playerCount) => {
+const applySettings = (gameType, current, incoming, playerCount) => {
   const next = { ...current };
   if (!isObject(incoming)) return next;
 
@@ -56,25 +63,24 @@ const applySettings = (current, incoming, playerCount) => {
   if (incoming.wordbankLanguage === 'zh' || incoming.wordbankLanguage === 'en') {
     if (incoming.wordbankLanguage !== next.wordbankLanguage) {
       next.wordbankLanguage = incoming.wordbankLanguage;
-      next.selectedCategories = defaultCategoryNames(incoming.wordbankLanguage);
+      next.selectedCategories = defaultCategoryNames(gameType, incoming.wordbankLanguage);
     }
   }
   if (Array.isArray(incoming.selectedCategories)) {
-    const chosen = categoriesFor(next.wordbankLanguage)
-      .map(c => c.name)
+    const chosen = categoryNames(gameType, next.wordbankLanguage)
       .filter(name => incoming.selectedCategories.includes(name));
     if (chosen.length > 0) next.selectedCategories = chosen;
   }
   return next;
 };
 
-const initialSettings = () => ({
+const initialSettings = (gameType) => ({
   autoRoles: true,
   spyCount: 1,
   whiteboardCount: 0,
   surpriseMode: false,
   wordbankLanguage: 'zh',
-  selectedCategories: defaultCategoryNames('zh')
+  selectedCategories: defaultCategoryNames(gameType, 'zh')
 });
 
 // Returns what each side is given: { regular: {word, audioUrl}, spy: {word, audioUrl} }
@@ -91,6 +97,23 @@ const drawCards = (gameType, settings) => {
   return { regular, spy };
 };
 
+// Returns { hands }, one hand { role, cardType, word, audioUrl } per player.
+const dealSpyGame = (gameType, settings, playerCount) => {
+  const { spyCount, whiteboardCount } = resolveRoleCounts(settings, playerCount);
+  const cards = drawCards(gameType, settings);
+  const handFor = (role) => {
+    if (role === 'WHITEBOARD') return { role, cardType: 'BLANK', word: '', audioUrl: null };
+    // Surprise mode: the spy gets nothing to go on, and knows it.
+    if (role === 'SPY' && settings.surpriseMode) return { role, cardType: 'BLIND_SPY', word: '', audioUrl: null };
+    return { role, cardType: 'NORMAL', ...(role === 'SPY' ? cards.spy : cards.regular) };
+  };
+  const hands = Array.from({ length: playerCount }, (_, i) => {
+    if (i < spyCount) return handFor('SPY');
+    return handFor(i < spyCount + whiteboardCount ? 'WHITEBOARD' : 'REGULAR');
+  });
+  return { hands: shuffle(hands) };
+};
+
 // --- Server ---
 
 const createGameServer = ({
@@ -99,6 +122,7 @@ const createGameServer = ({
   hunt = {}, // Overrides for the color hunt, see attachHuntGame
   paint = {}, // The same for the wall painting game, see attachPaintGame
   draw = {}, // The same for Draw & Guess, see attachDrawGame
+  sketch: { strokeMs = 30000, pickTwist } = {}, // The sketch edition of the spy game
   log = console.log
 } = {}) => {
   const app = express();
@@ -120,9 +144,12 @@ const createGameServer = ({
     }
   });
 
-  // code -> { code, gameType, players, hostUserId, settings, gameState, game, expiryTimer }
+  // code -> { code, gameType, players, hostUserId, settings, gameState, game, usedWords, expiryTimer }
   //   players: [{ userId, secret, name, socketId, isDisconnected, timeoutAt, removalTimer }]
-  //   game:    { roster, votes, phase, roundResult, result }, null while waiting
+  //   game:    { roster, votes, phase, roundResult, result }, null while waiting. The
+  //            sketch edition adds { twist, sketch }.
+  //   phase:   VOTING -> ROUND_RESULT -> VOTING ... In the sketch edition, DRAWING
+  //            comes before every VOTING. OVER at the end.
   const rooms = new Map();
 
   // --- State sent to clients ---
@@ -137,13 +164,15 @@ const createGameServer = ({
     if (!game) return null;
     const me = game.roster.find(p => p.userId === userId && !p.hasLeft);
     return {
+      phase: game.phase,
       participants: game.roster.filter(p => !p.hasLeft).map(p => p.userId),
       alivePlayers: aliveIds(game),
       voters: [...game.votes.keys()],
       myVote: game.votes.get(userId) || null,
       myCard: me ? { type: me.cardType, word: me.word, audioUrl: me.audioUrl } : null,
       roundResult: game.phase === 'ROUND_RESULT' ? game.roundResult : null,
-      result: game.result
+      result: game.result,
+      sketch: game.sketch ? sketchTable.viewFor(game) : null
     };
   };
 
@@ -168,12 +197,20 @@ const createGameServer = ({
     onlinePlayers(room).forEach(p => io.to(p.socketId).emit('room-state', roomStateFor(room, p.userId)));
   };
 
+  const sendAll = (room, event, payload, exceptUserId = null) => {
+    onlinePlayers(room).forEach(p => { if (p.userId !== exceptUserId) io.to(p.socketId).emit(event, payload); });
+  };
+  const sketchTable = sketchGame.createSketchTable({ strokeMs, syncRoom, sendAll });
+
   // --- Round logic ---
 
   const finishGame = (room, winner) => {
+    sketchTable.stop(room.game);
     room.gameState = 'GAME_OVER';
+    room.game.phase = 'OVER';
     room.game.result = {
       winner,
+      twist: room.game.twist,
       players: room.game.roster.map(({ userId, name, role, word, hasLeft }) => ({ userId, name, role, word, hasLeft }))
     };
     log(`[GAME] Room ${room.code}: over, ${winner} win`);
@@ -181,7 +218,9 @@ const createGameServer = ({
 
   const findWinner = (game) => {
     const alive = game.roster.filter(p => p.isAlive);
-    const spies = alive.filter(p => p.role === 'SPY').length;
+    // Nobody can win a game in which everyone was fooled.
+    if (game.twist) return alive.length < MIN_PLAYERS ? 'NOBODY' : null;
+    const spies = alive.filter(p => p.role === (game.sketch ? 'WHITEBOARD' : 'SPY')).length;
     if (spies === 0) return 'REGULARS';
     if (spies >= alive.length - spies) return 'SPIES';
     return null;
@@ -198,7 +237,8 @@ const createGameServer = ({
     eliminated.isAlive = false;
     game.votes.clear();
 
-    const winner = findWinner(game);
+    // The first vote is where a surprise comes out.
+    const winner = game.twist ? 'NOBODY' : findWinner(game);
     if (winner) {
       finishGame(room, winner);
     } else {
@@ -224,38 +264,33 @@ const createGameServer = ({
     game.votes.forEach((target, voter) => { if (target === userId) game.votes.delete(voter); });
 
     const winner = findWinner(game);
-    if (winner) finishGame(room, winner);
-    else tallyIfEveryoneVoted(room);
+    if (winner) return finishGame(room, winner);
+    if (game.sketch) sketchTable.drop(room, userId);
+    tallyIfEveryoneVoted(room);
   };
 
   const startGame = (room) => {
     const participants = onlinePlayers(room);
     if (participants.length < MIN_PLAYERS) return;
 
-    const { spyCount, whiteboardCount } = resolveRoleCounts(room.settings, participants.length);
-    const roles = shuffle(participants.map((_, i) => {
-      if (i < spyCount) return 'SPY';
-      return i < spyCount + whiteboardCount ? 'WHITEBOARD' : 'REGULAR';
-    }));
-    const cards = drawCards(room.gameType, room.settings);
-    const cardFor = (role) => {
-      if (role === 'WHITEBOARD') return { cardType: 'BLANK', word: '', audioUrl: null };
-      // Surprise mode: the spy gets nothing to go on, and knows it.
-      if (role === 'SPY' && room.settings.surpriseMode) return { cardType: 'BLIND_SPY', word: '', audioUrl: null };
-      return { cardType: 'NORMAL', ...(role === 'SPY' ? cards.spy : cards.regular) };
-    };
+    const isSketch = room.gameType === 'sketch';
+    const { hands, twist = null } = isSketch
+      ? sketchGame.dealSketch(room.settings, room.usedWords, participants.length, pickTwist)
+      : dealSpyGame(room.gameType, room.settings, participants.length);
 
     room.gameState = 'IN_GAME';
     room.game = {
       roster: participants.map((p, i) => ({
-        userId: p.userId, name: p.name, role: roles[i], isAlive: true, hasLeft: false, ...cardFor(roles[i])
+        userId: p.userId, name: p.name, isAlive: true, hasLeft: false, ...hands[i]
       })),
       votes: new Map(), // voter userId -> target userId
       phase: 'VOTING',
       roundResult: null,
-      result: null
+      result: null,
+      twist
     };
-    log(`[GAME] Room ${room.code} (${room.gameType}) started. Players: ${participants.length}, Spies: ${spyCount}, Whiteboards: ${whiteboardCount}`);
+    if (isSketch) sketchTable.start(room);
+    log(`[GAME] Room ${room.code} (${room.gameType}) started. Players: ${participants.length}`);
   };
 
   // --- Room membership ---
@@ -266,6 +301,7 @@ const createGameServer = ({
     log(`[ROOM] ${player.name} left room ${room.code}`);
 
     if (room.players.length === 0) {
+      sketchTable.stop(room.game);
       room.hostUserId = null;
       room.gameState = 'WAITING';
       room.game = null;
@@ -329,6 +365,9 @@ const createGameServer = ({
       }
       return null;
     };
+    const sendDrawing = (room) => {
+      if (room.game?.sketch) socket.emit('drawing', sketchTable.drawingOf(room));
+    };
     const onHostAction = (event, requiredState, action) => on(event, (payload) => {
       const seat = locate();
       if (!seat || !seat.isHost || seat.room.gameState !== requiredState) return;
@@ -341,14 +380,16 @@ const createGameServer = ({
       if (!user) return fail('BAD_REQUEST');
       leaveRooms(user.userId, user.secret);
 
+      const type = GAME_TYPES.includes(gameType) ? gameType : 'word';
       const room = {
         code: generateRoomCode(rooms),
-        gameType: gameType === 'music' ? 'music' : 'word',
+        gameType: type,
         players: [],
         hostUserId: null,
-        settings: applySettings(initialSettings(), settings, 1),
+        settings: applySettings(type, initialSettings(type), settings, 1),
         gameState: 'WAITING',
         game: null,
+        usedWords: new Set(), // By the sketch edition
         expiryTimer: null
       };
       rooms.set(room.code, room);
@@ -377,9 +418,11 @@ const createGameServer = ({
           io.to(seated.socketId).emit('error', { code: 'SESSION_REPLACED' });
         }
         Object.assign(seated, { socketId: socket.id, isDisconnected: false, timeoutAt: null, removalTimer: null });
+        sketchTable.endStroke(room, user.userId); // Begun on the connection that was lost
       } else {
         seatPlayer(room, user, socket);
       }
+      sendDrawing(room);
       syncRoom(room);
       log(`[ROOM] ${user.name} ${seated ? 'is back in' : 'joined'} room ${room.code}`);
     });
@@ -391,11 +434,13 @@ const createGameServer = ({
     // A client coming back to the foreground asks whether it missed anything.
     on('sync-room', () => {
       const seat = locate();
-      if (seat) socket.emit('room-state', roomStateFor(seat.room, seat.player.userId));
+      if (!seat) return;
+      sendDrawing(seat.room);
+      socket.emit('room-state', roomStateFor(seat.room, seat.player.userId));
     });
 
     onHostAction('update-settings', 'WAITING', (room, { settings }) => {
-      room.settings = applySettings(room.settings, settings, onlinePlayers(room).length);
+      room.settings = applySettings(room.gameType, room.settings, settings, onlinePlayers(room).length);
     });
 
     onHostAction('start-game', 'WAITING', startGame);
@@ -413,9 +458,21 @@ const createGameServer = ({
       syncRoom(room);
     });
 
-    onHostAction('next-round', 'IN_GAME', ({ game }) => {
+    onHostAction('next-round', 'IN_GAME', (room) => {
+      const { game } = room;
+      if (game.phase !== 'ROUND_RESULT') return;
       game.phase = 'VOTING';
       game.roundResult = null;
+      if (game.sketch) sketchTable.startLap(room);
+    });
+
+    on('ink', (payload) => {
+      const seat = locate();
+      if (seat) sketchTable.addInk(seat.room, seat.player.userId, payload);
+    });
+    on('end-stroke', () => {
+      const seat = locate();
+      if (seat) sketchTable.endStroke(seat.room, seat.player.userId);
     });
 
     onHostAction('play-again', 'GAME_OVER', (room) => {
@@ -427,6 +484,7 @@ const createGameServer = ({
       const seat = locate();
       if (!seat) return;
       const { room, player } = seat;
+      sketchTable.endStroke(room, player.userId); // The pen is not coming back up by itself
       player.isDisconnected = true;
       player.timeoutAt = Date.now() + disconnectGraceMs;
       player.removalTimer = setTimeout(() => removePlayer(room, player), disconnectGraceMs);

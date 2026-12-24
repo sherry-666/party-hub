@@ -26,6 +26,8 @@ const zh = {
     musicSpyDesc: '卧底听到的是不同的音乐。你能猜出谁在听不一样的歌吗？',
     undercoverTitle: '卧底 (Undercover)',
     undercoverDesc: '节奏快速的词项关联游戏，适合多人聚会。',
+    paintTitle: 'AR 涂墙（测试版）',
+    paintDesc: '用手机摄像头分队给家里的墙喷漆，看哪队涂得多。每人需要一台手机。',
     drawTitle: '你画我猜',
     drawDesc: '展示你的创意并猜出别人的绘画内容。',
   },

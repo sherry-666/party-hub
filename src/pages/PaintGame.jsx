@@ -459,7 +459,7 @@ const PaintGame = () => {
   useEffect(() => { if (room) setIsJoining(false); }, [room]);
 
   const renderScreen = () => {
-    if (!user) return <NameInput icon="🎨" onConfirm={confirmName} />;
+    if (!user) return <NameInput icon="🖌️" onConfirm={confirmName} />;
     if (room) {
       return (
         <PaintRoom
@@ -477,7 +477,7 @@ const PaintGame = () => {
     <div className="spy-container">
       <nav className="game-nav">
         <button className="btn btn-secondary" onClick={() => navigate('/')}>{t('spy.nav.exit')}</button>
-        <div className="game-badge glass-card">🎨 {t('paint.badge')}</div>
+        <div className="game-badge glass-card">🖌️ {t('paint.badge')}</div>
       </nav>
       {user && !connected && <div className="connection-banner" role="status">{t('spy.connecting')}</div>}
       <main className="game-layout">{renderScreen()}</main>

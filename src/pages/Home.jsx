@@ -50,6 +50,12 @@ const Home = () => {
           path="/spy-music"
         />
         <GameCard
+          title={t('home.paintTitle')}
+          description={t('home.paintDesc')}
+          icon="🖌️"
+          path="/paint"
+        />
+        <GameCard
           title={t('home.drawTitle')}
           description={t('home.drawDesc')}
           icon="🎨"
@@ -99,7 +105,7 @@ const Home = () => {
         
         .game-grid {
           display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+          grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
           gap: 30px;
         }
         

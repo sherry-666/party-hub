@@ -26,6 +26,8 @@ const en = {
     musicSpyDesc: 'The spy hears a different song. Can you figure out who\'s listening to something else?',
     undercoverTitle: 'Undercover',
     undercoverDesc: 'A fast-paced word-association game perfect for larger groups.',
+    paintTitle: 'AR Wall Painting (test)',
+    paintDesc: 'Teams spray paint a real wall through their phone cameras. The team that covers more wins. Everyone needs a phone.',
     drawTitle: 'Draw & Guess',
     drawDesc: 'Show off your creativity and guess what others are drawing.',
   },

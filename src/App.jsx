@@ -18,7 +18,6 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/spy" element={<SpyGameTemplate />} />
           <Route path="/spy-music" element={<MusicSpyGame />} />
-          {/* Test version: reachable by address only, not linked from the home page yet */}
           <Route path="/paint" element={<Suspense fallback={null}><PaintGame /></Suspense>} />
           <Route path="*" element={<NotFound />} />
         </Routes>

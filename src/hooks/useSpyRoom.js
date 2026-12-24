@@ -3,7 +3,7 @@ import { deleteCookie, getCookie, setCookie } from '../utils/cookieUtils';
 import { socket } from '../utils/socket';
 import { loadUser, saveUser } from '../utils/user';
 
-const ROOM_COOKIES = { word: 'active_room_code', music: 'active_room_code_music' };
+const ROOM_COOKIES = { word: 'active_room_code', music: 'active_room_code_music', sketch: 'active_room_code_sketch' };
 
 const ERROR_KEYS = {
   ROOM_NOT_FOUND: 'errors.roomNotFound',
@@ -11,7 +11,7 @@ const ERROR_KEYS = {
   SESSION_REPLACED: 'errors.sessionReplaced',
 };
 
-// Everything the two spy games share: who I am, my connection and my room.
+// Everything the spy games share: who I am, my connection and my room.
 // The server sends a full `room-state` on every change; the UI only renders it.
 export const useSpyRoom = (gameType) => {
   const roomCookie = ROOM_COOKIES[gameType];
@@ -99,6 +99,7 @@ export const useSpyRoom = (gameType) => {
       socket.emit('leave-room', { userId: user.id, secret: user.secret });
       forgetRoom();
     },
+    send,
     updateSettings: (settings) => {
       if (!socket.connected) return;
       // Shown right away, so quick successive changes build on each other.

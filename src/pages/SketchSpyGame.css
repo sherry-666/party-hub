@@ -1,0 +1,75 @@
+.spy-container.sketch {
+  --room-accent: var(--accent);
+  --room-accent-rgb: 245, 158, 11;
+}
+.spy-container.sketch .game-badge { background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.3); }
+.spy-container.sketch .ingame-container { gap: 12px; }
+
+.sketch-mark {
+  flex: none;
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 6px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  vertical-align: -1px;
+}
+
+.sketch-word {
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border-radius: 16px;
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.sketch-word.open { background: #fff; color: #0f172a; }
+.sketch-word small { font-size: 0.8rem; font-weight: 500; color: #475569; }
+.sketch-word strong { font-size: 1.6rem; line-height: 1.2; }
+
+.sketch-table { scroll-margin: 12px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+
+.sketch-turn { width: 100%; min-height: 52px; padding: 8px 20px; display: flex; align-items: center; border-radius: 16px; }
+.sketch-turn h3 { flex: 1; min-width: 0; font-size: 1.15rem; overflow-wrap: anywhere; }
+.sketch-turn span { flex: none; margin-left: 10px; font-size: 1.3rem; font-weight: 800; color: var(--accent); }
+.sketch-turn span.urgent { color: #fb7185; }
+.sketch-turn.mine { border-color: var(--accent); background: rgba(245, 158, 11, 0.2); }
+
+.sketch-table .draw-paper {
+  position: relative;
+  width: min(100%, max(240px, min(460px, 100vh - 200px))); /* Leaves room for whose turn it is */
+  height: auto;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #fff;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.sketch-table .draw-paper.active { touch-action: none; cursor: crosshair; box-shadow: 0 0 0 4px var(--accent); }
+.sketch-table .draw-paper canvas { display: block; width: 100%; height: 100%; pointer-events: none; }
+.sketch-table .draw-paper-empty { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; text-align: center; color: #64748b; pointer-events: none; }
+
+.sketch-order { width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; list-style: none; }
+.sketch-order li { max-width: 100%; padding: 6px 12px; border-radius: 50px; border: 1px solid var(--glass-border); background: var(--bg-card); font-size: 0.9rem; font-weight: 600; overflow-wrap: anywhere; }
+.sketch-order .now { border-color: var(--accent); background: rgba(245, 158, 11, 0.25); }
+.sketch-order .done { color: var(--text-muted); }
+.sketch-order .out { opacity: 0.5; }
+.sketch-order .out span { text-decoration: line-through; }
+.sketch-order .offline { border-style: dashed; }
+
+.sketch-categories { display: flex; flex-wrap: wrap; gap: 8px; }
+.sketch-categories button { min-height: 40px; padding: 0 16px; border-radius: 50px; border: 1px solid var(--glass-border); background: var(--glass); font: inherit; font-size: 0.9rem; font-weight: 600; color: var(--text-muted); cursor: pointer; }
+.sketch-categories button[aria-pressed='true'] { border-color: var(--accent); background: rgba(245, 158, 11, 0.25); color: var(--text-white); }

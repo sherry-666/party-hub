@@ -1,4 +1,5 @@
-const { isObject, isId, clamp, parseUser, generateRoomCode } = require('./common');
+const { isObject, isId, parseUser, generateRoomCode } = require('./common');
+const { parsePoints } = require('./ink');
 // language -> category -> [easy, medium, hard] -> words. "a/b/c" is one word that
 // is shown as "a" and may also be answered as "b" or "c".
 const WORDS = require('./draw_words.json');
@@ -25,11 +26,8 @@ const FEED_LENGTH = 8;
 const GUESSES_PER_SECOND = 2;
 const GUESS_BURST = 6;
 
-// Drawings live on a square of PAPER x PAPER units, whatever the screen size.
-const PAPER = 1000;
 const COLOR_COUNT = 17; // The palette plus the eraser
 const SIZE_COUNT = 3;
-const MAX_BATCH = 600; // Numbers per message: x, y, x, y, ...
 const MAX_INK = 60000; // Numbers per drawing, far beyond what fits into 100 seconds
 const MAX_ACTIONS = 3000;
 
@@ -93,11 +91,6 @@ const visibleStrokes = (actions) => {
   return actions.slice(lastClear + 1);
 };
 
-const parsePoints = (points) => {
-  if (!Array.isArray(points) || points.length % 2 !== 0 || points.length > MAX_BATCH) return null;
-  if (!points.every(Number.isFinite)) return null;
-  return points.map(v => clamp(Math.round(v), 0, PAPER));
-};
 const isIndex = (value, count) => Number.isInteger(value) && value >= 0 && value < count;
 
 // Applies one action of the drawer. Returns what the others need to repeat it, or
@@ -116,7 +109,7 @@ const applyInk = (turn, { type, c, w, p }) => {
     return { type };
   }
   const points = parsePoints(p);
-  if (!points || points.length === 0 || turn.inkSize + points.length > MAX_INK) return null;
+  if (!points || turn.inkSize + points.length > MAX_INK) return null;
   if (type === 'start') {
     if (!isIndex(c, COLOR_COUNT) || !isIndex(w, SIZE_COUNT) || turn.actions.length >= MAX_ACTIONS) return null;
     turn.actions.push({ c, w, p: points });

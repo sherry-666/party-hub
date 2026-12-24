@@ -8,7 +8,7 @@ const clampToPaper = (value) => Math.min(PAPER, Math.max(0, Math.round(value)));
 
 // Turns one finger on the paper into strokes: painted here at once, and sent to
 // the others in small batches.
-export const usePen = ({ drawing, send, color, size, disabled }) => {
+export const usePen = ({ drawing, send, color, size, disabled, onEnd }) => {
   const active = useRef(null); // { pointerId, last: [x, y], pending, timer }
 
   const flush = (stroke) => {
@@ -37,6 +37,11 @@ export const usePen = ({ drawing, send, color, size, disabled }) => {
   const onPointerMove = (e) => {
     const stroke = active.current;
     if (stroke?.pointerId !== e.pointerId) return;
+    if (disabled) { // It is no longer our turn, or the connection is gone
+      clearTimeout(stroke.timer);
+      active.current = null;
+      return;
+    }
     // Phones report several positions at once; using all of them keeps curves round
     const events = e.nativeEvent.getCoalescedEvents?.() || [];
     const added = [];
@@ -56,6 +61,7 @@ export const usePen = ({ drawing, send, color, size, disabled }) => {
     if (active.current?.pointerId !== e.pointerId) return;
     flush(active.current);
     active.current = null;
+    onEnd?.();
   };
 
   return { onPointerDown, onPointerMove, onPointerUp: onPointerEnd, onPointerCancel: onPointerEnd };

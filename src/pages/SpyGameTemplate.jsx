@@ -139,7 +139,6 @@ const SpyGameTemplate = () => {
       gameType="word"
       hostSettings={{ wordbankLanguage: lang }}
       surpriseHint={t('spy.waiting.surpriseHint')}
-      wordKeys={{ label: 'spy.over.wordLabel', none: 'spy.over.noWord' }}
       renderCard={(card) => <WordCard card={card} />}
       renderSettings={(settings, onChange) => <WordbankSettings settings={settings} onChange={onChange} />}
     />

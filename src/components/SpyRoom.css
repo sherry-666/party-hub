@@ -295,9 +295,12 @@
 .voter-name { text-align: left; }
 .eliminated-name { color: var(--error); font-size: 1.5em; }
 
-.room-header.winner { justify-content: center; text-align: center; }
+.room-rules { text-align: center; line-height: 1.6; color: var(--text-muted); }
+
+.room-header.winner { flex-direction: column; gap: 4px; justify-content: center; text-align: center; }
 .winner h2 { font-size: 2em; color: #10b981; }
 .winner.spies h2 { color: var(--error); }
+.winner.nobody h2 { color: var(--accent); }
 
 .final-reveal { padding: 25px; display: flex; flex-direction: column; gap: 10px; }
 .final-reveal h3 { margin-bottom: 5px; }

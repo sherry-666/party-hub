@@ -24,6 +24,8 @@ const en = {
     spyDesc: 'Uncover the spy hidden among you in this classic game of deduction and deception.',
     musicSpyTitle: "Who's the Spy: Music",
     musicSpyDesc: 'The spy hears a different song. Can you figure out who\'s listening to something else?',
+    sketchSpyTitle: "Who's the Spy: Sketch",
+    sketchSpyDesc: 'Draw one picture together, a stroke each. Only one player has no idea what it is. Find them.',
     undercoverTitle: 'Undercover',
     undercoverDesc: 'A fast-paced word-association game perfect for larger groups.',
     paintTitle: 'AR Wall Painting (test)',
@@ -139,6 +141,36 @@ const en = {
     blankNote: 'Listen to others talk about their song.',
     songLabel: '🎵 {word}',
     noSong: '🔇 No song',
+  },
+
+  sketch: {
+    badge: 'Sketch',
+    rules: 'Everyone knows what to draw, except for one blank. Take turns adding one stroke each, then vote on who the blank is.',
+    surpriseHint: 'Everyone may be blank, everyone may have a different word, or it may be a normal game. Nobody is told.',
+    categories: 'Word banks (at least 1)',
+    card: {
+      peek: 'Hold to see your word',
+      word: 'You are drawing',
+      blank: 'Blank',
+      blankNote: 'You do not know the word. Blend in.',
+    },
+    turn: {
+      mine: 'Your turn: one stroke',
+      retry: 'Too short, try again',
+      other: '{name} is drawing',
+      seconds: '{seconds}s',
+      hint: 'Draw one stroke. Lifting your finger ends it.',
+      done: 'All done. Vote below',
+    },
+    order: 'Drawing order',
+    drawing: 'The picture everyone draws',
+    voteHeading: 'Who is the blank? Vote someone out',
+    nextRound: 'Next round, one more stroke each',
+    blankWins: 'The Blank Wins!',
+    othersWin: 'You Found the Blank!',
+    nobodyWins: 'Surprise! Nobody Wins',
+    allBlank: 'Everyone was blank this time',
+    allDifferent: 'Everyone had a different word this time',
   },
 
   paint: {
@@ -368,7 +400,7 @@ const en = {
 
   errors: {
     roomNotFound: 'Room not found, or it has been closed',
-    wrongGameMode: 'That room belongs to the other edition of Who is the Spy. Pick it on the home page and join from there.',
+    wrongGameMode: 'That room belongs to another edition of Who is the Spy. Pick it on the home page and join from there.',
     sessionReplaced: 'You opened this room in another tab. Please continue there.',
     unknown: 'An unknown error occurred',
   },

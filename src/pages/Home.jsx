@@ -50,6 +50,12 @@ const Home = () => {
           path="/spy-music"
         />
         <GameCard
+          title={t('home.sketchSpyTitle')}
+          description={t('home.sketchSpyDesc')}
+          icon="✏️"
+          path="/spy-sketch"
+        />
+        <GameCard
           title={t('home.paintTitle')}
           description={t('home.paintDesc')}
           icon="🖌️"

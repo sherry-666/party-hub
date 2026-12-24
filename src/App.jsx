@@ -9,6 +9,7 @@ import LanguageToggle from './components/LanguageToggle';
 // Brings along three.js, which nothing else needs
 const PaintGame = lazy(() => import('./pages/PaintGame'));
 const DrawGame = lazy(() => import('./pages/DrawGame'));
+const SketchSpyGame = lazy(() => import('./pages/SketchSpyGame'));
 
 function App() {
   return (
@@ -19,6 +20,7 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/spy" element={<SpyGameTemplate />} />
           <Route path="/spy-music" element={<MusicSpyGame />} />
+          <Route path="/spy-sketch" element={<Suspense fallback={null}><SketchSpyGame /></Suspense>} />
           <Route path="/draw" element={<Suspense fallback={null}><DrawGame /></Suspense>} />
           <Route path="/paint" element={<Suspense fallback={null}><PaintGame /></Suspense>} />
           <Route path="*" element={<NotFound />} />

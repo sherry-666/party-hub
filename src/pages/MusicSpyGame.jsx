@@ -98,7 +98,7 @@ const MusicSpyGame = () => {
       icon="🎵"
       badge={`🎵 ${t('music.badge')}`}
       surpriseHint={t('music.surpriseHint')}
-      wordKeys={{ label: 'music.songLabel', none: 'music.noSong' }}
+      texts={{ word: 'music.songLabel', noWord: 'music.noSong' }}
       renderCard={(card, { paused }) => <MusicCard card={card} paused={paused} />}
     />
   );

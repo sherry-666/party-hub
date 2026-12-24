@@ -26,6 +26,8 @@ const zh = {
     musicSpyDesc: '卧底听到的是不同的音乐。你能猜出谁在听不一样的歌吗？',
     undercoverTitle: '卧底 (Undercover)',
     undercoverDesc: '节奏快速的词项关联游戏，适合多人聚会。',
+    paintTitle: 'AR 涂墙（测试版）',
+    paintDesc: '用手机摄像头分队给家里的墙喷漆，看哪队涂得多。每人需要一台手机。',
     drawTitle: '你画我猜',
     drawDesc: '展示你的创意并猜出别人的绘画内容。',
   },
@@ -148,7 +150,8 @@ const zh = {
       touch: '所有人轮流把手机屏幕贴到墙上的同一个位置，例如电灯开关旁边。',
       paint: '离墙 1.5–2.5 米，按住屏幕喷漆，90 秒后看哪队涂得多。',
       safety: '清空墙前的地面，慢慢走，别只盯着屏幕。',
-      openCamera: '打开摄像头',
+      openCamera: '打开摄像头，开始',
+      solo: '一个人也能玩，不用等人。别人随时可以用房间代码加入。',
       starting: '正在启动…',
       privacy: '摄像头画面只在你的手机上处理，不会上传。',
       engineLicense: '按原样提供，不附带任何担保，使用受此协议约束：',
@@ -156,7 +159,8 @@ const zh = {
     scan: {
       heading: '先让手机认清房间',
       instruction: '对着有家具的地方，慢慢左右走两步。',
-      skip: '等太久了？换一种方式启动',
+      searching: '正在认房间，最多十几秒…',
+      found: '认出来了，再走两步…',
     },
     align: {
       heading: '贴墙对齐',

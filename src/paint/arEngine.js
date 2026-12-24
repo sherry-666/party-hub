@@ -47,8 +47,11 @@ const fitCanvas = (canvas) => {
   canvas.height = Math.round(canvas.clientHeight * ratio);
 };
 
-// Has to be called from a tap. Calls onFrame({ time, position, quaternion, isTracking,
-// reason }) for every camera frame. `wall` is a group whose axes are the shared
+// The first call has to come from a tap. `scale` is 'absolute' (real metres, but the
+// engine first has to work them out, which can take long) or 'responsive' (at once,
+// assuming the phone starts START_HEIGHT above the floor); it cannot change while
+// running. Calls onFrame({ time, position, quaternion, isTracking, reason }) for
+// every camera frame. `wall` is a group whose axes are the shared
 // wall's, in metres; place it with setWallFrame (null hides it).
 export const startAr = async ({ canvas, scale, onFrame, onError }) => {
   if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) throw new ArError('INSECURE');
@@ -70,6 +73,7 @@ export const startAr = async ({ canvas, scale, onFrame, onError }) => {
   fit();
   window.addEventListener('resize', fit);
 
+  const fail = (code) => { if (!isStopped) onError(new ArError(code)); };
   const stop = () => {
     if (isStopped) return;
     isStopped = true;
@@ -119,10 +123,10 @@ export const startAr = async ({ canvas, scale, onFrame, onError }) => {
         renderer.render(scene, camera);
         renderer.resetState();
       },
-      onCameraStatusChange: ({ status }) => { if (status === 'failed') onError(new ArError('CAMERA')); },
+      onCameraStatusChange: ({ status }) => { if (status === 'failed') fail('CAMERA'); },
       onException: (error) => {
         console.error('AR engine:', error);
-        onError(new ArError(error?.type === 'permission' ? 'MOTION' : 'ENGINE'));
+        fail(error?.type === 'permission' ? 'MOTION' : 'ENGINE');
       }
     }
   ]);

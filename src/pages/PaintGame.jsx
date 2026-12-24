@@ -12,8 +12,7 @@ import './PaintGame.css';
 
 const SPRAY_MS = 100;
 const SCAN_MS = 4000; // Walking around a little before aligning makes tracking steadier
-const SLOW_SCAN_MS = 20000;
-const TOUCH_DELAY_MS = 2500; // Time to get from the button to the wall
+const METRIC_WAIT_MS = 10000; // How long the engine gets to work out real metres before we do without
 // Metres. Painting works a bit beyond the advised distance, because phones
 // misjudge it.
 const NEAREST = 1;
@@ -78,14 +77,15 @@ const Lobby = ({ room, myId, isStarting, errorCode, onStart, onLeave }) => {
       </div>
       <PlayerChips room={room} myId={myId} />
       <div className="paint-intro glass-card">
-        <h3>{t('paint.lobby.heading')}</h3>
-        <ol>
-          {['scan', 'touch', 'paint', 'safety'].map(step => <li key={step}>{t(`paint.lobby.${step}`)}</li>)}
-        </ol>
         {errorCode && <p className="paint-error" role="alert">{t(`paint.arErrors.${errorCode}`)}</p>}
         <button className="btn btn-primary btn-lg" disabled={isStarting} onClick={onStart}>
           {t(isStarting ? 'paint.lobby.starting' : 'paint.lobby.openCamera')}
         </button>
+        <p>{t('paint.lobby.solo')}</p>
+        <h3>{t('paint.lobby.heading')}</h3>
+        <ol>
+          {['scan', 'touch', 'paint', 'safety'].map(step => <li key={step}>{t(`paint.lobby.${step}`)}</li>)}
+        </ol>
         <p className="paint-small">{t('paint.lobby.privacy')}</p>
       </div>
       <button className="btn btn-secondary btn-sm" onClick={onLeave}>{t('spy.waiting.leaveRoom')}</button>
@@ -151,10 +151,9 @@ const PaintRoom = ({ user, room, connected, painting, send, onLeave }) => {
   const canvasRef = useRef(null);
   const ar = useRef(null); // What startAr returned
   const live = useRef({ isTracking: false, aim: null }); // Updated for every camera frame
-  const [arState, setArState] = useState({ status: 'OFF', errorCode: null }); // OFF | STARTING | ON
+  const [arState, setArState] = useState({ status: 'OFF' }); // OFF (errorCode) | STARTING | ON (scale)
   const [view, setView] = useState({ isTracking: false, reason: null, aim: null }); // `live` for the UI, a few times a second
   const [isScanned, setIsScanned] = useState(false);
-  const [isScanSlow, setIsScanSlow] = useState(false);
   const [touchFrame, setTouchFrame] = useState(null); // The wall in this phone's own coordinates
   const [wasAligned, setWasAligned] = useState(false); // To explain why the wall has to be touched again
   const [touching, setTouching] = useState(null); // null | 'ALIGN' | 'DRIFT'
@@ -210,7 +209,7 @@ const PaintRoom = ({ user, room, connected, painting, send, onLeave }) => {
     const frame = frameRef.current;
     const aim = frame && aimAtWall(frame, pose.position, pose.quaternion);
     live.current = { isTracking: pose.isTracking, reason: pose.reason, aim };
-    if (detector.current && pose.isTracking && pose.time > detector.current.from) {
+    if (detector.current && pose.isTracking) {
       const touch = detector.current.update(pose);
       if (touch) {
         detector.current = null;
@@ -220,11 +219,8 @@ const PaintRoom = ({ user, room, connected, painting, send, onLeave }) => {
     painting.showPreview(current.current.corner, aim);
   };
 
-  const openCamera = async () => {
-    unlockSound();
-    setArState({ status: 'STARTING', errorCode: null });
+  const openCamera = async (scale) => {
     try {
-      const scale = new URLSearchParams(window.location.search).get('scale') === 'responsive' ? 'responsive' : 'absolute';
       const session = await startAr({
         canvas: canvasRef.current, scale, onFrame, onError: (error) => stopAr(error.code)
       });
@@ -234,12 +230,26 @@ const PaintRoom = ({ user, room, connected, painting, send, onLeave }) => {
       }
       ar.current = session;
       ar.current.wall.add(painting.group);
-      setArState({ status: 'ON', errorCode: null });
+      setArState({ status: 'ON', scale });
     } catch (error) {
       console.error('Could not start AR:', error);
       stopAr(error.code || 'ENGINE');
     }
   };
+
+  // Real metres make phones agree better, but some phones never work them out.
+  const isWaitingForMetres = isOn && arState.scale === 'absolute' && !touchFrame && !view.isTracking;
+  useEffect(() => {
+    if (!isWaitingForMetres) return undefined;
+    const timer = setTimeout(() => {
+      ar.current?.stop();
+      ar.current = null;
+      setTouching(null);
+      setIsScanned(false);
+      openCamera('responsive');
+    }, METRIC_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, [isWaitingForMetres]);
 
   // This phone's place on the shared wall
   useEffect(() => {
@@ -254,7 +264,6 @@ const PaintRoom = ({ user, room, connected, painting, send, onLeave }) => {
     if (!isOn) return undefined;
     const lock = navigator.wakeLock?.request('screen').catch(() => null);
     const refresh = setInterval(() => setView({ ...live.current }), 150);
-    const slow = setTimeout(() => setIsScanSlow(true), SLOW_SCAN_MS);
     // The phone lost sight of the room, so it cannot know where it is any more.
     const onVisibility = () => {
       if (document.visibilityState === 'hidden') {
@@ -268,27 +277,39 @@ const PaintRoom = ({ user, room, connected, painting, send, onLeave }) => {
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
       clearInterval(refresh);
-      clearTimeout(slow);
       document.removeEventListener('visibilitychange', onVisibility);
       lock?.then(sentinel => sentinel?.release());
     };
   }, [isOn]);
 
+  // Counts tracked time only, but a short hiccup does not start it over.
   useEffect(() => {
-    if (!isOn || !view.isTracking || isScanned) return undefined;
-    const timer = setTimeout(() => setIsScanned(true), SCAN_MS);
-    return () => clearTimeout(timer);
-  }, [isOn, view.isTracking, isScanned]);
+    if (!isOn || isScanned) return undefined;
+    let trackedMs = 0;
+    const interval = setInterval(() => {
+      if (live.current.isTracking) trackedMs += 250;
+      if (trackedMs >= SCAN_MS) setIsScanned(true);
+    }, 250);
+    return () => clearInterval(interval);
+  }, [isOn, isScanned]);
 
   useEffect(() => {
     if (!touching) {
       detector.current = null;
       return undefined;
     }
-    detector.current = { ...createTouchDetector(), from: performance.now() + TOUCH_DELAY_MS };
+    detector.current = createTouchDetector();
     const beeps = setInterval(playWaiting, 1000);
-    return () => clearInterval(beeps);
-  }, [touching]);
+    const reports = setInterval(() => {
+      if (!detector.current) return;
+      const { tiltDeg, heldMs, hasTurned } = detector.current.seen;
+      send('progress', { step: `not recognised yet: tilt ${tiltDeg} deg, held ${heldMs} ms, turned ${hasTurned}` });
+    }, 4000);
+    return () => {
+      clearInterval(beeps);
+      clearInterval(reports);
+    };
+  }, [touching, send]);
 
   useEffect(() => {
     if (!isSpraying || phase !== 'PLAYING') return undefined;
@@ -300,6 +321,18 @@ const PaintRoom = ({ user, room, connected, painting, send, onLeave }) => {
     const interval = setInterval(spray, SPRAY_MS);
     return () => clearInterval(interval);
   }, [isSpraying, phase, wall, send]);
+
+  // The server logs how far everyone gets: on a phone there is no other way to
+  // see where someone got stuck.
+  const stage = (() => {
+    if (!isOn) return `camera ${arState.status} ${arState.errorCode || ''}`;
+    if (touching) return `touching ${touching}`;
+    if (!isScanned) return 'scanning';
+    if (!touchFrame) return 'before touching';
+    return phase === 'SETUP' ? `setup, corner ${corner ? 2 : 1}, wall ${wall ? 'yes' : 'no'}` : phase;
+  })();
+  const step = isOn ? `${stage} (${arState.scale}, ${view.isTracking ? 'tracking' : `not tracking: ${view.reason}`})` : stage;
+  useEffect(() => { send('progress', { step }); }, [step, send]);
 
   const startTouch = (purpose) => {
     unlockSound();
@@ -344,9 +377,7 @@ const PaintRoom = ({ user, room, connected, painting, send, onLeave }) => {
         <div className="paint-sheet glass-card">
           <h3>{t('paint.scan.heading')}</h3>
           <p>{t('paint.scan.instruction')}</p>
-          {isScanSlow && !view.isTracking && (
-            <a className="btn btn-secondary" href="?scale=responsive">{t('paint.scan.skip')}</a>
-          )}
+          <p className="paint-progress">{t(view.isTracking ? 'paint.scan.found' : 'paint.scan.searching')}</p>
         </div>
       );
     }
@@ -410,7 +441,12 @@ const PaintRoom = ({ user, room, connected, painting, send, onLeave }) => {
       {arState.status !== 'ON' && (
         <Lobby
           room={room} myId={user.id} isStarting={arState.status === 'STARTING'} errorCode={arState.errorCode}
-          onStart={openCamera} onLeave={onLeave}
+          onStart={() => {
+            unlockSound();
+            setArState({ status: 'STARTING' });
+            openCamera('absolute');
+          }}
+          onLeave={onLeave}
         />
       )}
       <div className={`paint-ar ${isOn ? '' : 'hidden'}`} onContextMenu={(e) => e.preventDefault()}>
@@ -459,7 +495,7 @@ const PaintGame = () => {
   useEffect(() => { if (room) setIsJoining(false); }, [room]);
 
   const renderScreen = () => {
-    if (!user) return <NameInput icon="🎨" onConfirm={confirmName} />;
+    if (!user) return <NameInput icon="🖌️" onConfirm={confirmName} />;
     if (room) {
       return (
         <PaintRoom
@@ -477,7 +513,7 @@ const PaintGame = () => {
     <div className="spy-container">
       <nav className="game-nav">
         <button className="btn btn-secondary" onClick={() => navigate('/')}>{t('spy.nav.exit')}</button>
-        <div className="game-badge glass-card">🎨 {t('paint.badge')}</div>
+        <div className="game-badge glass-card">🖌️ {t('paint.badge')}</div>
       </nav>
       {user && !connected && <div className="connection-banner" role="status">{t('spy.connecting')}</div>}
       <main className="game-layout">{renderScreen()}</main>

@@ -15,6 +15,8 @@
 .paint-small { font-size: 0.75rem; color: var(--text-muted); }
 .paint-small a { color: inherit; }
 .paint-error { color: #ffb4a8; font-weight: 600; }
+.paint-progress { font-weight: 600; animation: paint-progress 0.8s infinite alternate; }
+@keyframes paint-progress { to { opacity: 0.45; } }
 
 /* --- Camera view: everything lies on top of the page --- */
 

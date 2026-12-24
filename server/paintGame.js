@@ -4,6 +4,7 @@ const { isObject, isId, clamp, parseUser, generateRoomCode } = require('./common
 // spot all phones were pressed against, x goes right (facing the wall), y goes up.
 const TEAM_COUNT = 2;
 const MAX_PLAYERS = 12;
+const MAX_PROGRESS_LOGS = 300; // Per player
 const CELL_SIZE = 0.05;
 const MIN_WALL_SIDE = 0.8;
 const MAX_WALL_WIDTH = 8;
@@ -130,6 +131,8 @@ const attachPaintGame = (namespace, {
     sendTo(room, 'splats', { from: 0, splats: [], scores: scoresOf(room) });
   };
 
+  const logProgress = (room, player, step) => log(`[PAINT] Room ${room.code}, ${player.name}: ${step}`);
+
   const endRound = (room) => {
     stopTimers(room);
     flushSplats(room);
@@ -172,6 +175,7 @@ const attachPaintGame = (namespace, {
       report: null,
       removalTimer: null,
       sprayTokens: SPRAY_BURST,
+      progressLogged: 0,
       sprayedAt: 0
     };
     room.players.push(player);
@@ -261,6 +265,14 @@ const attachPaintGame = (namespace, {
       sendAllSplats(room, socket);
     });
 
+    // Where someone is on the way to painting. Only for the log: the test version
+    // has to tell where real phones get stuck.
+    onSeated('progress', ({ room, player }, { step }) => {
+      if (typeof step !== 'string' || player.progressLogged >= MAX_PROGRESS_LOGS) return;
+      player.progressLogged += 1;
+      logProgress(room, player, step.slice(0, 100).replace(/[^\w .,:()-]/g, ''));
+    });
+
     // `touchHeight` is null when the phone lost its place (page reloaded, camera
     // stopped) and has to be pressed against the wall again.
     onSeated('aligned', ({ room, player }, { touchHeight }) => {
@@ -270,6 +282,7 @@ const attachPaintGame = (namespace, {
         const isInUse = room.wall || room.players.some(p => p !== player && p.touchHeight !== null);
         if (room.touchHeight === null || !isInUse) room.touchHeight = touchHeight;
       }
+      if (touchHeight !== null) logProgress(room, player, `touched the wall at ${touchHeight.toFixed(2)} m`);
       player.touchHeight = touchHeight;
       syncRoom(room);
     });
@@ -313,7 +326,9 @@ const attachPaintGame = (namespace, {
 
     onSeated('report', ({ room, player }, payload) => {
       if (room.phase !== 'REVIEW') return;
-      player.report = { ...player.report, ...parseReport(payload) };
+      const report = parseReport(payload);
+      logProgress(room, player, `measured ${JSON.stringify(report)}`);
+      player.report = { ...player.report, ...report };
       syncRoom(room);
     });
 

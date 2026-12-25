@@ -1,7 +1,8 @@
 import React, { useState, useSyncExternalStore } from 'react';
 import { useTranslation } from '../contexts/LanguageContext';
+import { useSecondsLeft } from '../hooks/useSecondsLeft';
 import { COLORS, ERASER, SIZES } from './drawing';
-import { Avatar, fitWord, LivePaper, Timer, TopBar, TurnSeconds, useSecondsLeft } from './parts';
+import { Avatar, fitWord, LivePaper, Timer, TopBar, TurnSeconds } from './parts';
 import { usePen } from './usePen';
 
 const MAX_GUESS_LENGTH = 40;

@@ -1,5 +1,6 @@
-import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import React, { useEffect, useRef, useSyncExternalStore } from 'react';
 import { useTranslation } from '../contexts/LanguageContext';
+import { useSecondsLeft } from '../hooks/useSecondsLeft';
 import { paintDrawing } from './drawing';
 
 const PLAYER_COLORS = [
@@ -8,19 +9,6 @@ const PLAYER_COLORS = [
 ];
 const LIVE_PIXELS = 1080;
 const URGENT_SECONDS = 10;
-
-const secondsUntil = (time) => Math.max(0, Math.ceil((time - Date.now()) / 1000));
-
-export const useSecondsLeft = (endsAt) => {
-  const [seconds, setSeconds] = useState(() => secondsUntil(endsAt));
-  useEffect(() => {
-    const update = () => setSeconds(secondsUntil(endsAt));
-    update();
-    const interval = setInterval(update, 200);
-    return () => clearInterval(interval);
-  }, [endsAt]);
-  return seconds;
-};
 
 // The turn's clock. It stands still while the drawer is away.
 export const TurnSeconds = ({ turn }) => {

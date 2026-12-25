@@ -1,0 +1,16 @@
+.spy-container.act {
+  --room-accent: #34d399;
+  --room-accent-rgb: 52, 211, 153;
+}
+.spy-container.act .game-badge { background: rgba(52, 211, 153, 0.15); border-color: rgba(52, 211, 153, 0.3); }
+.spy-container.act .ingame-container { gap: 14px; }
+
+/* A whole sentence, so it goes below its note */
+.spy-container.act .spy-secret { min-height: 130px; flex-direction: column; gap: 6px; }
+.spy-container.act .spy-secret strong { font-size: 1.35rem; line-height: 1.4; }
+
+.act-stage { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.act-stage > .btn { width: 100%; }
+
+.spy-container.act .final-reveal .player-badge { flex-direction: column; align-items: stretch; gap: 4px; }
+.spy-container.act .final-reveal .reveal { text-align: left; font-size: 0.9rem; line-height: 1.5; }

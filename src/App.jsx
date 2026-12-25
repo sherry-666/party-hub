@@ -12,6 +12,7 @@ const PaintGame = lazy(() => import('./pages/PaintGame'));
 const ShootoutGame = lazy(() => import('./pages/ShootoutGame'));
 const DrawGame = lazy(() => import('./pages/DrawGame'));
 const SketchSpyGame = lazy(() => import('./pages/SketchSpyGame'));
+const ActSpyGame = lazy(() => import('./pages/ActSpyGame'));
 
 function App() {
   return (
@@ -23,6 +24,7 @@ function App() {
           <Route path="/spy" element={<SpyGameTemplate />} />
           <Route path="/spy-music" element={<MusicSpyGame />} />
           <Route path="/spy-sketch" element={<Suspense fallback={null}><SketchSpyGame /></Suspense>} />
+          <Route path="/spy-act" element={<Suspense fallback={null}><ActSpyGame /></Suspense>} />
           <Route path="/hunt" element={<HuntGame />} />
           <Route path="/shootout" element={<Suspense fallback={null}><ShootoutGame /></Suspense>} />
           <Route path="/draw" element={<Suspense fallback={null}><DrawGame /></Suspense>} />

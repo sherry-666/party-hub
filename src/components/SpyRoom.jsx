@@ -375,7 +375,7 @@ const SpyRoom = ({
           ? renderCard(game.myCard, { paused: !!game.roundResult })
           : <div className="spectator-note glass-card">👀 {t('spy.game.spectating')}</div>}
         {renderTable?.(room, { myId, connected, send })}
-        {game.phase !== 'DRAWING' && (
+        {game.phase !== 'TURNS' && (
           <Voting room={room} myId={myId} connected={connected} heading={t(texts.vote)} renderMark={renderMark} onVote={vote} />
         )}
         <AnimatePresence>

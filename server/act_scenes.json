@@ -1,0 +1,362 @@
+[
+  {
+    "zh": {
+      "text": "你在路边摊吃{}，吃得停不下来",
+      "details": ["烤串", "臭豆腐", "小龙虾", "螺蛳粉", "冰淇淋", "烤红薯", "糖葫芦", "生蚝", "麻辣烫", "煎饼"]
+    },
+    "en": {
+      "text": "You are at a street stall and cannot stop eating {}",
+      "details": ["grilled skewers", "stinky tofu", "crayfish", "snail noodles", "ice cream", "a baked sweet potato", "candied fruit on a stick", "raw oysters", "spicy hot soup", "a giant pancake"]
+    }
+  },
+  {
+    "zh": {
+      "text": "你第一次{}，紧张得手心冒汗",
+      "details": ["开车上路", "骑马", "滑雪", "跳伞", "溜冰", "潜水", "坐过山车", "骑自行车", "蹦极", "冲浪"]
+    },
+    "en": {
+      "text": "It is your first time {} and your palms are sweating",
+      "details": ["driving a car", "riding a horse", "skiing", "skydiving", "ice skating", "scuba diving", "on a roller coaster", "riding a bike", "bungee jumping", "surfing"]
+    }
+  },
+  {
+    "zh": {
+      "text": "你在电梯里，突然{}",
+      "details": ["停电了", "很想上厕所", "裤子破了", "看到前任走进来", "闻到一股怪味", "鞋带被门夹住了", "手机响个不停", "忍不住想放屁", "发现自己还穿着拖鞋", "开始不停地打喷嚏"]
+    },
+    "en": {
+      "text": "You are in an elevator when suddenly {}",
+      "details": ["the lights go out", "you badly need the toilet", "your trousers rip", "your ex walks in", "there is a strange smell", "your shoelace gets caught in the door", "your phone will not stop ringing", "you are about to fart", "you notice you are still in slippers", "you cannot stop sneezing"]
+    }
+  },
+  {
+    "zh": {
+      "text": "半夜你被{}吵醒，气得从床上坐起来",
+      "details": ["蚊子", "老鼠", "滴水的水龙头", "打呼噜的人", "窗外的猫", "楼上的脚步声", "敲门声", "定错的闹钟", "唱歌的邻居", "哭闹的宝宝"]
+    },
+    "en": {
+      "text": "In the middle of the night you are woken by {} and sit up, furious",
+      "details": ["a mosquito", "a mouse", "a dripping tap", "someone snoring", "cats outside the window", "footsteps upstairs", "a knock on the door", "the wrong alarm", "a singing neighbour", "a crying baby"]
+    }
+  },
+  {
+    "zh": {
+      "text": "你在给{}洗澡，弄得自己满身是水",
+      "details": ["大狗", "猫", "小宝宝", "大象", "乌龟", "马", "小猪", "鹦鹉", "羊驼", "企鹅"]
+    },
+    "en": {
+      "text": "You are giving {} a bath and getting soaked",
+      "details": ["a big dog", "a cat", "a baby", "an elephant", "a turtle", "a horse", "a piglet", "a parrot", "an alpaca", "a penguin"]
+    }
+  },
+  {
+    "zh": {
+      "text": "你正在海边{}，突然一个大浪打过来",
+      "details": ["堆沙堡", "晒太阳", "自拍", "捡贝壳", "钓鱼", "打排球", "遛狗", "吃西瓜", "求婚", "涂防晒霜"]
+    },
+    "en": {
+      "text": "You are on the beach {} when a big wave hits",
+      "details": ["building a sandcastle", "sunbathing", "taking a selfie", "collecting shells", "fishing", "playing volleyball", "walking the dog", "eating watermelon", "proposing to someone", "putting on sunscreen"]
+    }
+  },
+  {
+    "zh": {
+      "text": "你在给{}拍照，怎么拍都不满意",
+      "details": ["另一半", "一桌菜", "一只不肯回头的猫", "刚出生的宝宝", "日落", "新郎新娘", "一群小学生", "自己", "一位大明星", "一只蝴蝶"]
+    },
+    "en": {
+      "text": "You are taking photos of {} and none of them is good enough",
+      "details": ["your partner", "your dinner", "a cat that will not look", "a newborn baby", "the sunset", "a bride and groom", "a class of children", "yourself", "a movie star", "a butterfly"]
+    }
+  },
+  {
+    "zh": {
+      "text": "你正在考试，{}",
+      "details": ["发现一道题都不会", "笔突然没水了", "肚子咕咕叫", "很想偷看旁边的人", "困得睁不开眼", "鼻涕流个不停", "手抽筋了", "很想上厕所又不敢说", "早就写完了，得意洋洋", "发现只剩最后一分钟"]
+    },
+    "en": {
+      "text": "You are in the middle of an exam and {}",
+      "details": ["you do not know a single answer", "your pen runs dry", "your stomach keeps rumbling", "you want to copy from your neighbour", "you can hardly keep your eyes open", "your nose will not stop running", "your hand cramps up", "you need the toilet but dare not ask", "you finished long ago and feel smug", "there is only one minute left"]
+    }
+  },
+  {
+    "zh": {
+      "text": "你在厨房{}，结果搞得一团糟",
+      "details": ["切洋葱", "煎鱼", "揉面团", "包饺子", "颠勺炒菜", "打鸡蛋", "榨果汁", "做生日蛋糕", "开榴莲", "摊煎饼"]
+    },
+    "en": {
+      "text": "You are in the kitchen {} and making a huge mess",
+      "details": ["chopping onions", "frying a fish", "kneading dough", "wrapping dumplings", "tossing food in a wok", "beating eggs", "making juice", "baking a birthday cake", "opening a durian", "flipping pancakes"]
+    }
+  },
+  {
+    "zh": {
+      "text": "你偷偷把{}藏起来，生怕被人发现",
+      "details": ["私房钱", "一块蛋糕", "一封情书", "打碎的花瓶", "不及格的试卷", "一只小猫", "生日礼物", "刚买的名牌包", "最后一包薯片", "游戏机"]
+    },
+    "en": {
+      "text": "You are secretly hiding {}, afraid of being caught",
+      "details": ["your private savings", "a slice of cake", "a love letter", "a broken vase", "a failed test", "a kitten", "a birthday present", "an expensive new bag", "the last bag of chips", "a game console"]
+    }
+  },
+  {
+    "zh": {
+      "text": "你在健身房{}，明明很累还要装轻松",
+      "details": ["举杠铃", "跑步", "做平板支撑", "做引体向上", "练瑜伽", "打沙袋", "跳绳", "骑动感单车", "做仰卧起坐", "做深蹲"]
+    },
+    "en": {
+      "text": "You are at the gym {}, exhausted but pretending it is easy",
+      "details": ["lifting a barbell", "on the treadmill", "holding a plank", "doing pull-ups", "doing yoga", "hitting a punching bag", "skipping rope", "on a spinning bike", "doing sit-ups", "doing squats"]
+    }
+  },
+  {
+    "zh": {
+      "text": "你拆开一个快递，里面竟然是{}",
+      "details": ["一双臭袜子", "一大笔现金", "一条活蛇", "前任写的信", "小了三号的衣服", "一个榴莲", "一个会动的玩偶", "一直想要的手机", "一块砖头", "一顶假发"]
+    },
+    "en": {
+      "text": "You open a parcel and inside is {}",
+      "details": ["a pair of smelly socks", "a pile of cash", "a live snake", "a letter from your ex", "an outfit three sizes too small", "a durian", "a doll that moves", "the phone you always wanted", "a brick", "a wig"]
+    }
+  },
+  {
+    "zh": {
+      "text": "你在挤公交车，{}",
+      "details": ["被挤得动不了", "睡着了靠在别人肩上", "发现坐过了站", "抓到一个小偷", "给老奶奶让座", "没有扶手，站得东倒西歪", "被人狠狠踩了一脚", "发现手机不见了", "在偷听别人吵架", "手里的奶茶快洒了"]
+    },
+    "en": {
+      "text": "You are on a packed bus and {}",
+      "details": ["you cannot move at all", "you fall asleep on a stranger's shoulder", "you have missed your stop", "you catch a pickpocket", "you give your seat to an old lady", "you have nothing to hold on to", "someone steps hard on your foot", "your phone is gone", "you are eavesdropping on an argument", "your milk tea is about to spill"]
+    }
+  },
+  {
+    "zh": {
+      "text": "你走在路上，一脚踩到了{}",
+      "details": ["狗屎", "口香糖", "香蕉皮", "钉子", "水坑", "冰面", "没干的水泥", "一只蟑螂", "滑板", "别人的裙子"]
+    },
+    "en": {
+      "text": "You are walking along when your foot lands on {}",
+      "details": ["dog poo", "chewing gum", "a banana peel", "a nail", "a puddle", "a patch of ice", "wet cement", "a cockroach", "a skateboard", "someone's long dress"]
+    }
+  },
+  {
+    "zh": {
+      "text": "你正在台上{}，突然忘了接下来是什么",
+      "details": ["唱歌", "跳舞", "演讲", "变魔术", "弹钢琴", "说相声", "主持婚礼", "演哭戏", "拉小提琴", "打太极"]
+    },
+    "en": {
+      "text": "You are on stage {} and suddenly forget what comes next",
+      "details": ["singing", "dancing", "giving a speech", "doing a magic trick", "playing the piano", "telling jokes", "hosting a wedding", "acting a crying scene", "playing the violin", "doing tai chi"]
+    }
+  },
+  {
+    "zh": {
+      "text": "你是一个{}，今天忙得团团转",
+      "details": ["服务员", "交警", "理发师", "幼儿园老师", "牙医", "快递员", "厨师", "空乘", "导游", "乐队指挥"]
+    },
+    "en": {
+      "text": "You are {} on a crazy busy day",
+      "details": ["a waiter", "a traffic officer", "a hairdresser", "a kindergarten teacher", "a dentist", "a courier", "a chef", "a flight attendant", "a tour guide", "an orchestra conductor"]
+    }
+  },
+  {
+    "zh": {
+      "text": "你在动物园喂{}，它突然凑到你面前",
+      "details": ["猴子", "老虎", "长颈鹿", "大象", "企鹅", "熊猫", "鳄鱼", "孔雀", "鸵鸟", "海豹"]
+    },
+    "en": {
+      "text": "You are feeding {} at the zoo when it suddenly comes right up to you",
+      "details": ["a monkey", "a tiger", "a giraffe", "an elephant", "a penguin", "a panda", "a crocodile", "a peacock", "an ostrich", "a seal"]
+    }
+  },
+  {
+    "zh": {
+      "text": "你在{}里迷路了，越走越慌",
+      "details": ["森林", "沙漠", "大商场", "地下停车场", "鬼屋", "迷宫", "医院", "雪山", "古墓", "玉米地"]
+    },
+    "en": {
+      "text": "You are lost in {} and starting to panic",
+      "details": ["a forest", "the desert", "a huge mall", "an underground car park", "a haunted house", "a maze", "a hospital", "snowy mountains", "an ancient tomb", "a cornfield"]
+    }
+  },
+  {
+    "zh": {
+      "text": "你上班时偷偷{}，老板突然出现在背后",
+      "details": ["打游戏", "睡觉", "刷短视频", "网购", "化妆", "吃零食", "投简历", "剪指甲", "模仿老板", "跟人视频聊天"]
+    },
+    "en": {
+      "text": "You are secretly {} at work when your boss appears behind you",
+      "details": ["playing a game", "sleeping", "watching short videos", "shopping online", "putting on make-up", "eating snacks", "applying for another job", "clipping your nails", "imitating the boss", "chatting on a video call"]
+    }
+  },
+  {
+    "zh": {
+      "text": "你喝了一大口{}，表情都变了",
+      "details": ["过期的牛奶", "超酸的柠檬汁", "很苦的中药", "滚烫的汤", "烈酒", "冰得头疼的可乐", "酱油", "洗碗水", "辣椒水", "别人的漱口水"]
+    },
+    "en": {
+      "text": "You take a big gulp of {} and your face changes",
+      "details": ["expired milk", "very sour lemon juice", "bitter herbal medicine", "scalding soup", "strong liquor", "ice-cold cola", "soy sauce", "dishwater", "chilli water", "someone's mouthwash"]
+    }
+  },
+  {
+    "zh": {
+      "text": "你正在{}，却一直忍不住打嗝",
+      "details": ["求婚", "面试", "打坐", "给病人做手术", "拍证件照", "偷听别人说话", "讲鬼故事", "开会发言", "相亲", "钓鱼"]
+    },
+    "en": {
+      "text": "You are {} but cannot stop hiccuping",
+      "details": ["proposing to someone", "in a job interview", "meditating", "operating on a patient", "having your passport photo taken", "eavesdropping on someone", "telling a ghost story", "speaking in a meeting", "on a blind date", "fishing"]
+    }
+  },
+  {
+    "zh": {
+      "text": "你被{}追着满街跑",
+      "details": ["一只大鹅", "一群蜜蜂", "一条恶狗", "僵尸", "警察", "讨债的人", "疯狂的粉丝", "一头牛", "拿着拖鞋的妈妈", "前任"]
+    },
+    "en": {
+      "text": "You are being chased down the street by {}",
+      "details": ["an angry goose", "a swarm of bees", "a mean dog", "zombies", "the police", "debt collectors", "crazy fans", "a bull", "your mum with a slipper", "your ex"]
+    }
+  },
+  {
+    "zh": {
+      "text": "你在修{}，结果越修越坏",
+      "details": ["马桶", "电脑", "自行车", "电灯", "水管", "汽车", "空调", "收音机", "椅子", "手表"]
+    },
+    "en": {
+      "text": "You are fixing {} and only making it worse",
+      "details": ["a toilet", "a computer", "a bike", "a lamp", "a water pipe", "a car", "an air conditioner", "a radio", "a chair", "a watch"]
+    }
+  },
+  {
+    "zh": {
+      "text": "你在等{}，等得快疯了",
+      "details": ["外卖", "公交车", "考试成绩", "医生叫号", "另一半化妆", "抢票结果", "泡面泡好", "红灯变绿", "孩子出生", "厕所里的人出来"]
+    },
+    "en": {
+      "text": "You are waiting for {} and going crazy",
+      "details": ["your food delivery", "the bus", "your exam results", "the doctor to call you", "your partner to finish the make-up", "your concert tickets", "your instant noodles", "the light to turn green", "your baby to be born", "someone to come out of the toilet"]
+    }
+  },
+  {
+    "zh": {
+      "text": "你帮朋友把{}搬上六楼，累得直喘",
+      "details": ["冰箱", "钢琴", "沙发", "床垫", "洗衣机", "一箱书", "鱼缸", "跑步机", "圣诞树", "一桶水"]
+    },
+    "en": {
+      "text": "You are helping a friend carry {} up to the sixth floor, out of breath",
+      "details": ["a fridge", "a piano", "a sofa", "a mattress", "a washing machine", "a box of books", "a fish tank", "a treadmill", "a Christmas tree", "a big barrel of water"]
+    }
+  },
+  {
+    "zh": {
+      "text": "你剪完头发照镜子，发现自己{}",
+      "details": ["秃了一块", "变成了爆炸头", "刘海被剪歪了", "少了一边眉毛", "染成了绿头发", "变成了光头", "和老板发型一样", "好看得认不出来", "变成了锅盖头", "两边头发长短不一样"]
+    },
+    "en": {
+      "text": "You look in the mirror after a haircut and {}",
+      "details": ["you have a bald patch", "your hair looks like an explosion", "your fringe is crooked", "one of your eyebrows is gone", "your hair is green", "you are completely bald", "you have the same hair as your boss", "you look so good you hardly know yourself", "you have a bowl cut", "one side is longer than the other"]
+    }
+  },
+  {
+    "zh": {
+      "text": "你在教{}，怎么教都教不会",
+      "details": ["爷爷用手机", "小孩写字", "朋友游泳", "小狗坐下", "鹦鹉说话", "爸爸跳舞", "外国人用筷子", "朋友倒车", "小孩系鞋带", "奶奶自拍"]
+    },
+    "en": {
+      "text": "You are teaching {}, and it is just not working",
+      "details": ["grandpa to use a phone", "a child to write", "a friend to swim", "a puppy to sit", "a parrot to talk", "your dad to dance", "a tourist to use chopsticks", "a friend to park a car", "a child to tie shoelaces", "grandma to take selfies"]
+    }
+  },
+  {
+    "zh": {
+      "text": "你坐飞机，{}",
+      "details": ["遇上强烈颠簸", "旁边的人一直打呼噜", "后面的小孩一直踢椅背", "耳朵疼得厉害", "安全带怎么都解不开", "行李怎么都塞不上去", "饮料洒了一身", "厕所一直有人", "发现旁边坐着大明星", "一直没人给你发饭"]
+    },
+    "en": {
+      "text": "You are on a plane and {}",
+      "details": ["there is heavy turbulence", "the person next to you keeps snoring", "the child behind you keeps kicking your seat", "your ears hurt badly", "your seat belt will not open", "your bag will not fit in the locker", "your drink spills all over you", "the toilet is always occupied", "a movie star is sitting next to you", "nobody brings you any food"]
+    }
+  },
+  {
+    "zh": {
+      "text": "你刚刚得知自己{}，激动得又蹦又跳",
+      "details": ["中了彩票", "考上了大学", "要升职加薪了", "要当爸妈了", "暗恋的人也喜欢自己", "抢到了演唱会票", "支持的球队夺冠了", "减肥成功了", "走丢的狗找到了", "考过了驾照"]
+    },
+    "en": {
+      "text": "You just found out that {} and you are jumping for joy",
+      "details": ["you won the lottery", "you got into university", "you are getting a promotion", "you are going to be a parent", "your crush likes you back", "you got the concert tickets", "your team won the cup", "you reached your target weight", "your lost dog has been found", "you passed your driving test"]
+    }
+  },
+  {
+    "zh": {
+      "text": "你在雪地里{}，冻得直发抖",
+      "details": ["堆雪人", "打雪仗", "铲雪", "推一辆抛锚的车", "拉雪橇", "凿冰钓鱼", "找掉了的戒指", "等公交车", "搭帐篷", "遛狗"]
+    },
+    "en": {
+      "text": "You are in the snow {}, shivering with cold",
+      "details": ["building a snowman", "having a snowball fight", "shovelling the path", "pushing a broken-down car", "pulling a sled", "ice fishing", "looking for a lost ring", "waiting for the bus", "putting up a tent", "walking the dog"]
+    }
+  },
+  {
+    "zh": {
+      "text": "你第一次去见{}，很想留个好印象",
+      "details": ["另一半的父母", "网友", "新老板", "偶像", "房东", "相亲对象", "孩子的班主任", "外国客户", "新室友", "心理医生"]
+    },
+    "en": {
+      "text": "You are meeting {} for the first time and want to make a good impression",
+      "details": ["your partner's parents", "an online friend", "your new boss", "your idol", "your landlord", "a blind date", "your child's teacher", "a foreign client", "your new roommate", "a therapist"]
+    }
+  },
+  {
+    "zh": {
+      "text": "你的{}，怎么弄都没用",
+      "details": ["戒指卡在了手指上", "手卡在了薯片筒里", "头卡在了栏杆里", "脚卡在了靴子里", "衣服拉链卡住了", "舌头粘在了冰棍上", "头发缠在了梳子上", "两只手被胶水粘住了", "毛衣套在头上脱不下来", "手指卡在了瓶口里"]
+    },
+    "en": {
+      "text": "Nothing helps: {}",
+      "details": ["your ring is stuck on your finger", "your hand is stuck in a chip can", "your head is stuck in a fence", "your foot is stuck in a boot", "your zip will not move", "your tongue is frozen to an ice lolly", "your hair is tangled in a brush", "your hands are glued together", "your jumper is stuck over your head", "your finger is stuck in a bottle"]
+    }
+  },
+  {
+    "zh": {
+      "text": "你在餐厅吃饭，{}",
+      "details": ["发现菜里有只虫", "发现忘了带钱包", "被鱼刺卡住了喉咙", "被辣得说不出话", "等了一小时还没上菜", "看到前任坐在隔壁桌", "筷子怎么都夹不起丸子", "把汤洒在了别人身上", "跟朋友抢着买单", "吃到一半牙掉了"]
+    },
+    "en": {
+      "text": "You are in a restaurant and {}",
+      "details": ["there is a bug in your food", "you forgot your wallet", "a fish bone is stuck in your throat", "the food is so spicy that you cannot speak", "your food has not come for an hour", "your ex is at the next table", "you cannot pick up a meatball with your chopsticks", "you spill soup on a stranger", "you and a friend fight over who pays", "you lose a tooth"]
+    }
+  },
+  {
+    "zh": {
+      "text": "你一个人在家{}，突然听见奇怪的声音",
+      "details": ["看恐怖片", "洗澡", "睡觉", "打扫卫生", "弹吉他", "吃泡面", "写作业", "敷面膜", "打游戏", "织毛衣"]
+    },
+    "en": {
+      "text": "You are home alone {} when you hear a strange noise",
+      "details": ["watching a horror film", "taking a shower", "sleeping", "cleaning", "playing the guitar", "eating noodles", "doing homework", "wearing a face mask", "playing a video game", "knitting"]
+    }
+  },
+  {
+    "zh": {
+      "text": "你在参加{}比赛，马上就要赢了",
+      "details": ["拔河", "马拉松", "掰手腕", "大胃王", "划龙舟", "象棋", "拳击", "举重", "乒乓球", "套袋跑"]
+    },
+    "en": {
+      "text": "You are about to win a contest in {}",
+      "details": ["tug of war", "marathon running", "arm wrestling", "speed eating", "dragon boat racing", "chess", "boxing", "weightlifting", "table tennis", "sack racing"]
+    }
+  },
+  {
+    "zh": {
+      "text": "你在公园{}，一只鸟在你头上拉了屎",
+      "details": ["野餐", "跳广场舞", "跑步", "打太极", "约会", "放风筝", "推婴儿车", "画画", "躺在长椅上打盹", "喂鸽子"]
+    },
+    "en": {
+      "text": "You are in the park {} when a bird poops on your head",
+      "details": ["having a picnic", "dancing with the neighbours", "jogging", "doing tai chi", "on a date", "flying a kite", "pushing a pram", "painting", "napping on a bench", "feeding the pigeons"]
+    }
+  }
+]

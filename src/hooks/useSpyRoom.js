@@ -3,7 +3,7 @@ import { deleteCookie, getCookie, setCookie } from '../utils/cookieUtils';
 import { socket } from '../utils/socket';
 import { loadUser, saveUser } from '../utils/user';
 
-const ROOM_COOKIES = { word: 'active_room_code', music: 'active_room_code_music', sketch: 'active_room_code_sketch' };
+const ROOM_COOKIES = { word: 'active_room_code', music: 'active_room_code_music', sketch: 'active_room_code_sketch', act: 'active_room_code_act' };
 
 const ERROR_KEYS = {
   ROOM_NOT_FOUND: 'errors.roomNotFound',

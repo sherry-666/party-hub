@@ -1,10 +1,12 @@
 const { shuffle } = require('./common');
 const { parsePoints } = require('./ink');
+const { randomTwist } = require('./twist');
 const WORDS = require('./draw_words.json');
 
 // The drawing part of "Who is the Spy: Sketch Edition". Everyone still in the game
 // adds one stroke to the same picture, then they vote. Everyone knows the word,
-// except for one whiteboard. Rooms, votes and roles are up to gameServer.
+// except for one whiteboard. Rooms, votes and roles are up to gameServer, and whose
+// turn it is to turns.js.
 const CATEGORIES = Object.keys(WORDS.zh);
 const DEFAULT_CATEGORIES = ['food', 'animals', 'life'];
 // Everyone draws in a colour of their own. Indexes into COLORS of src/draw/drawing.js,
@@ -13,11 +15,6 @@ const INKS = [7, 13, 11, 8, 15, 4, 6, 12, 0, 9, 10, 1];
 const PEN_SIZE = 1;
 const MIN_STROKE_LENGTH = 30; // In paper units. Less is a slip of the finger.
 const MAX_STROKE_NUMBERS = 8000;
-
-// What surprise mode may turn a game into. Nobody is told until it is over, and
-// often enough nothing happens, so a card alone never gives it away.
-const TWISTS = [null, null, 'ALL_BLANK', 'ALL_DIFFERENT'];
-const randomTwist = () => TWISTS[Math.floor(Math.random() * TWISTS.length)];
 
 // Words that are not too hard to draw together, unseen ones first.
 const pickWords = ({ wordbankLanguage, selectedCategories }, usedWords, count) => {
@@ -47,15 +44,20 @@ const lengthOf = (points) => {
   return length;
 };
 
-const createSketchTable = ({ strokeMs, syncRoom, sendAll }) => {
-  // game.sketch: { order, colors, lap, queue, drawerId, attempt, strokes, isDrawing, isRetry, endsAt, timer }
-  //   queue:   who still draws before the next vote
-  //   attempt: goes up whenever someone is asked for a stroke, so that a phone can
-  //            tell whether the one it has just sent was already counted
+const createSketchTable = ({ turns, syncRoom, sendAll }) => {
+  // game.sketch: { colors, strokes, isDrawing, isRetry }
   //   strokes: [{ c, w, p }] of the whole game, oldest first
   const drawingOf = ({ game }) => ({ strokes: game.sketch.strokes, canRestore: false });
 
-  const stop = (game) => clearTimeout(game?.sketch?.timer);
+  const start = (room) => {
+    room.game.sketch = {
+      colors: Object.fromEntries(room.game.roster.map((p, i) => [p.userId, INKS[i % INKS.length]])),
+      strokes: [],
+      isDrawing: false,
+      isRetry: false
+    };
+    sendAll(room, 'drawing', drawingOf(room));
+  };
 
   // Keeps what the drawer has drawn, unless it is hardly anything.
   const finishStroke = (sketch) => {
@@ -66,76 +68,30 @@ const createSketchTable = ({ strokeMs, syncRoom, sendAll }) => {
     return false;
   };
 
-  const nextDrawer = (room) => {
-    const { game } = room;
-    const { sketch } = game;
-    stop(game);
-    sketch.isRetry = false;
-    sketch.drawerId = sketch.queue.shift() || null;
-    if (!sketch.drawerId) {
-      game.phase = 'VOTING';
-      return;
-    }
-    sketch.attempt++;
-    sketch.endsAt = Date.now() + strokeMs;
-    sketch.timer = setTimeout(() => {
-      try {
-        finishStroke(sketch);
-        // The drawer's phone may be ahead of what counted
-        sendAll(room, 'drawing', drawingOf(room));
-        nextDrawer(room);
-        syncRoom(room);
-      } catch (err) { // Must never take down the process, which holds every room
-        console.error('[ERROR] sketch timer:', err);
-      }
-    }, strokeMs);
+  // The turn is over without the drawer having lifted the pen.
+  const cutOff = (room) => {
+    finishStroke(room.game.sketch);
+    room.game.sketch.isRetry = false;
+    sendAll(room, 'drawing', drawingOf(room)); // The drawer's phone may be ahead of what counted
   };
-
-  const startLap = (room) => {
-    const { game } = room;
-    game.phase = 'DRAWING';
-    game.sketch.lap++;
-    game.sketch.queue = game.sketch.order.filter(id => game.roster.find(p => p.userId === id).isAlive);
-    nextDrawer(room);
-  };
-
-  const start = (room) => {
-    const ids = room.game.roster.map(p => p.userId);
-    room.game.sketch = {
-      order: shuffle(ids),
-      colors: Object.fromEntries(ids.map((id, i) => [id, INKS[i % INKS.length]])),
-      lap: 0,
-      queue: [],
-      drawerId: null,
-      attempt: 0,
-      strokes: [],
-      isDrawing: false,
-      isRetry: false,
-      endsAt: 0,
-      timer: null
-    };
-    sendAll(room, 'drawing', drawingOf(room));
-    startLap(room);
-  };
-
-  const isDrawer = ({ game }, userId) => game?.phase === 'DRAWING' && game.sketch.drawerId === userId;
 
   const endStroke = (room, userId) => {
-    if (!isDrawer(room, userId) || !room.game.sketch.isDrawing) return;
-    if (finishStroke(room.game.sketch)) {
-      nextDrawer(room);
-    } else {
-      room.game.sketch.isRetry = true;
-      room.game.sketch.attempt++;
+    const { sketch } = room.game || {};
+    if (!sketch?.isDrawing || !turns.isCurrent(room, userId)) return;
+    sketch.isRetry = !finishStroke(sketch);
+    if (sketch.isRetry) {
+      room.game.turns.attempt++;
       sendAll(room, 'drawing', drawingOf(room));
+    } else {
+      turns.next(room);
     }
     syncRoom(room);
   };
 
   // One stroke each: `start` puts the pen down, `more` moves it.
   const addInk = (room, userId, { type, p }) => {
-    if (!isDrawer(room, userId)) return;
-    const { sketch } = room.game;
+    const { sketch } = room.game || {};
+    if (!sketch || !turns.isCurrent(room, userId)) return;
     const points = parsePoints(p);
     if (!points) return;
     if (type === 'start' && !sketch.isDrawing) {
@@ -151,28 +107,9 @@ const createSketchTable = ({ strokeMs, syncRoom, sendAll }) => {
     }
   };
 
-  // Someone left for good.
-  const drop = (room, userId) => {
-    const { game } = room;
-    game.sketch.queue = game.sketch.queue.filter(id => id !== userId);
-    if (!isDrawer(room, userId)) return;
-    finishStroke(game.sketch);
-    sendAll(room, 'drawing', drawingOf(room));
-    nextDrawer(room);
-  };
+  const viewFor = ({ sketch }) => ({ colors: sketch.colors, isRetry: sketch.isRetry });
 
-  const viewFor = ({ sketch, phase }) => ({
-    order: sketch.order,
-    colors: sketch.colors,
-    attempt: sketch.attempt,
-    lap: sketch.lap,
-    waiting: sketch.queue,
-    drawerId: sketch.drawerId,
-    isRetry: sketch.isRetry,
-    remainingMs: phase === 'DRAWING' ? Math.max(0, sketch.endsAt - Date.now()) : null
-  });
-
-  return { start, startLap, stop, addInk, endStroke, drop, viewFor, drawingOf };
+  return { start, addInk, endStroke, cutOff, viewFor, drawingOf };
 };
 
 module.exports = { CATEGORIES, DEFAULT_CATEGORIES, createSketchTable, dealSketch };

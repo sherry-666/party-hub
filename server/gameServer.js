@@ -12,21 +12,24 @@ const { attachPaintGame } = require('./paintGame');
 const { attachShootoutGame } = require('./shootoutGame');
 const { attachDrawGame } = require('./drawGame');
 const sketchGame = require('./sketchGame');
+const actGame = require('./actGame');
+const { createTurns } = require('./turns');
 
 const DIST_DIR = path.join(__dirname, '../dist');
 const AUDIO_BASE_PATH = '/audio/music-spy/';
 const MIN_PLAYERS = 3;
-const GAME_TYPES = ['word', 'music', 'sketch'];
+const GAME_TYPES = ['word', 'music', 'sketch', 'act'];
 
 // --- Pure helpers ---
 
 const categoriesFor = (language) => wordsData.categories.filter(c => c.language === language);
-const categoryNames = (gameType, language) => (gameType === 'sketch'
-  ? sketchGame.CATEGORIES
-  : categoriesFor(language).map(c => c.name));
-const defaultCategoryNames = (gameType, language) => (gameType === 'sketch'
-  ? sketchGame.DEFAULT_CATEGORIES
-  : categoriesFor(language).filter(c => !c.adult).map(c => c.name));
+// [all, the ones a new room starts with]
+const categoryNames = (gameType, language) => {
+  if (gameType === 'sketch') return [sketchGame.CATEGORIES, sketchGame.DEFAULT_CATEGORIES];
+  if (gameType === 'act') return [[], []];
+  const categories = categoriesFor(language);
+  return [categories.map(c => c.name), categories.filter(c => !c.adult).map(c => c.name)];
+};
 
 // How many spies/blanks a game of this size gets. In auto mode the counts follow
 // the number of players; otherwise the host's choice is capped so that spies are
@@ -64,11 +67,11 @@ const applySettings = (gameType, current, incoming, playerCount) => {
   if (incoming.wordbankLanguage === 'zh' || incoming.wordbankLanguage === 'en') {
     if (incoming.wordbankLanguage !== next.wordbankLanguage) {
       next.wordbankLanguage = incoming.wordbankLanguage;
-      next.selectedCategories = defaultCategoryNames(gameType, incoming.wordbankLanguage);
+      next.selectedCategories = categoryNames(gameType, incoming.wordbankLanguage)[1];
     }
   }
   if (Array.isArray(incoming.selectedCategories)) {
-    const chosen = categoryNames(gameType, next.wordbankLanguage)
+    const chosen = categoryNames(gameType, next.wordbankLanguage)[0]
       .filter(name => incoming.selectedCategories.includes(name));
     if (chosen.length > 0) next.selectedCategories = chosen;
   }
@@ -81,7 +84,7 @@ const initialSettings = (gameType) => ({
   whiteboardCount: 0,
   surpriseMode: false,
   wordbankLanguage: 'zh',
-  selectedCategories: defaultCategoryNames(gameType, 'zh')
+  selectedCategories: categoryNames(gameType, 'zh')[1]
 });
 
 // Returns what each side is given: { regular: {word, audioUrl}, spy: {word, audioUrl} }
@@ -98,9 +101,16 @@ const drawCards = (gameType, settings) => {
   return { regular, spy };
 };
 
+const dealRoles = (settings, playerCount) => {
+  const { spyCount, whiteboardCount } = resolveRoleCounts(settings, playerCount);
+  return shuffle(Array.from({ length: playerCount }, (_, i) => {
+    if (i < spyCount) return 'SPY';
+    return i < spyCount + whiteboardCount ? 'WHITEBOARD' : 'REGULAR';
+  }));
+};
+
 // Returns { hands }, one hand { role, cardType, word, audioUrl } per player.
 const dealSpyGame = (gameType, settings, playerCount) => {
-  const { spyCount, whiteboardCount } = resolveRoleCounts(settings, playerCount);
   const cards = drawCards(gameType, settings);
   const handFor = (role) => {
     if (role === 'WHITEBOARD') return { role, cardType: 'BLANK', word: '', audioUrl: null };
@@ -108,11 +118,7 @@ const dealSpyGame = (gameType, settings, playerCount) => {
     if (role === 'SPY' && settings.surpriseMode) return { role, cardType: 'BLIND_SPY', word: '', audioUrl: null };
     return { role, cardType: 'NORMAL', ...(role === 'SPY' ? cards.spy : cards.regular) };
   };
-  const hands = Array.from({ length: playerCount }, (_, i) => {
-    if (i < spyCount) return handFor('SPY');
-    return handFor(i < spyCount + whiteboardCount ? 'WHITEBOARD' : 'REGULAR');
-  });
-  return { hands: shuffle(hands) };
+  return { hands: dealRoles(settings, playerCount).map(handFor) };
 };
 
 // --- Server ---
@@ -124,7 +130,10 @@ const createGameServer = ({
   paint = {}, // The same for the wall painting game, see attachPaintGame
   shootout = {}, // The same for the shootout, see attachShootoutGame
   draw = {}, // The same for Draw & Guess, see attachDrawGame
-  sketch: { strokeMs = 30000, pickTwist } = {}, // The sketch edition of the spy game
+  // How long a turn takes in the editions of the spy game in which people take turns
+  strokeMs = 30000,
+  actMs = 60000,
+  pickTwist, // For surprise mode in these editions, see twist.js
   log = console.log
 } = {}) => {
   const app = express();
@@ -146,12 +155,13 @@ const createGameServer = ({
     }
   });
 
-  // code -> { code, gameType, players, hostUserId, settings, gameState, game, usedWords, expiryTimer }
+  // code -> { code, gameType, players, hostUserId, settings, gameState, game, used, expiryTimer }
   //   players: [{ userId, secret, name, socketId, isDisconnected, timeoutAt, removalTimer }]
   //   game:    { roster, votes, phase, roundResult, result }, null while waiting. The
-  //            sketch edition adds { twist, sketch }.
-  //   phase:   VOTING -> ROUND_RESULT -> VOTING ... In the sketch edition, DRAWING
-  //            comes before every VOTING. OVER at the end.
+  //            sketch and acting editions add { twist, turns }, the former also { sketch }.
+  //   phase:   VOTING -> ROUND_RESULT -> VOTING ... In those two editions, TURNS comes
+  //            before every VOTING. OVER at the end.
+  //   used:    words or scenes that these two editions have already had in this room
   const rooms = new Map();
 
   // --- State sent to clients ---
@@ -174,6 +184,7 @@ const createGameServer = ({
       myCard: me ? { type: me.cardType, word: me.word, audioUrl: me.audioUrl } : null,
       roundResult: game.phase === 'ROUND_RESULT' ? game.roundResult : null,
       result: game.result,
+      turns: game.turns ? turns.viewFor(game) : null,
       sketch: game.sketch ? sketchTable.viewFor(game) : null
     };
   };
@@ -202,12 +213,13 @@ const createGameServer = ({
   const sendAll = (room, event, payload, exceptUserId = null) => {
     onlinePlayers(room).forEach(p => { if (p.userId !== exceptUserId) io.to(p.socketId).emit(event, payload); });
   };
-  const sketchTable = sketchGame.createSketchTable({ strokeMs, syncRoom, sendAll });
+  const turns = createTurns({ syncRoom, onTimeUp: (room) => { if (room.game.sketch) sketchTable.cutOff(room); } });
+  const sketchTable = sketchGame.createSketchTable({ turns, syncRoom, sendAll });
 
   // --- Round logic ---
 
   const finishGame = (room, winner) => {
-    sketchTable.stop(room.game);
+    turns.stop(room.game);
     room.gameState = 'GAME_OVER';
     room.game.phase = 'OVER';
     room.game.result = {
@@ -267,18 +279,23 @@ const createGameServer = ({
 
     const winner = findWinner(game);
     if (winner) return finishGame(room, winner);
-    if (game.sketch) sketchTable.drop(room, userId);
+    if (game.sketch && turns.isCurrent(room, userId)) sketchTable.cutOff(room);
+    if (game.turns) turns.drop(room, userId);
     tallyIfEveryoneVoted(room);
+  };
+
+  // Returns { hands, twist }
+  const deal = ({ gameType, settings, used }, playerCount) => {
+    if (gameType === 'sketch') return sketchGame.dealSketch(settings, used, playerCount, pickTwist);
+    if (gameType === 'act') return actGame.dealAct(settings, used, dealRoles(settings, playerCount), pickTwist);
+    return dealSpyGame(gameType, settings, playerCount);
   };
 
   const startGame = (room) => {
     const participants = onlinePlayers(room);
     if (participants.length < MIN_PLAYERS) return;
 
-    const isSketch = room.gameType === 'sketch';
-    const { hands, twist = null } = isSketch
-      ? sketchGame.dealSketch(room.settings, room.usedWords, participants.length, pickTwist)
-      : dealSpyGame(room.gameType, room.settings, participants.length);
+    const { hands, twist = null } = deal(room, participants.length);
 
     room.gameState = 'IN_GAME';
     room.game = {
@@ -291,7 +308,12 @@ const createGameServer = ({
       result: null,
       twist
     };
-    if (isSketch) sketchTable.start(room);
+    if (room.gameType === 'sketch') {
+      sketchTable.start(room);
+      turns.start(room, strokeMs);
+    } else if (room.gameType === 'act') {
+      turns.start(room, actMs);
+    }
     log(`[GAME] Room ${room.code} (${room.gameType}) started. Players: ${participants.length}`);
   };
 
@@ -303,7 +325,7 @@ const createGameServer = ({
     log(`[ROOM] ${player.name} left room ${room.code}`);
 
     if (room.players.length === 0) {
-      sketchTable.stop(room.game);
+      turns.stop(room.game);
       room.hostUserId = null;
       room.gameState = 'WAITING';
       room.game = null;
@@ -391,7 +413,7 @@ const createGameServer = ({
         settings: applySettings(type, initialSettings(type), settings, 1),
         gameState: 'WAITING',
         game: null,
-        usedWords: new Set(), // By the sketch edition
+        used: new Set(),
         expiryTimer: null
       };
       rooms.set(room.code, room);
@@ -465,7 +487,7 @@ const createGameServer = ({
       if (game.phase !== 'ROUND_RESULT') return;
       game.phase = 'VOTING';
       game.roundResult = null;
-      if (game.sketch) sketchTable.startLap(room);
+      if (game.turns) turns.startLap(room);
     });
 
     on('ink', (payload) => {
@@ -475,6 +497,16 @@ const createGameServer = ({
     on('end-stroke', () => {
       const seat = locate();
       if (seat) sketchTable.endStroke(seat.room, seat.player.userId);
+    });
+    // The performer has finished early, or the host moves on because they are offline.
+    on('end-turn', () => {
+      const seat = locate();
+      if (seat?.room.gameType !== 'act' || seat.room.game?.phase !== 'TURNS') return;
+      const { room, player, isHost } = seat;
+      const performer = room.players.find(p => p.userId === room.game.turns.currentId);
+      if (performer !== player && !(isHost && performer?.isDisconnected)) return;
+      turns.next(room);
+      syncRoom(room);
     });
 
     onHostAction('play-again', 'GAME_OVER', (room) => {

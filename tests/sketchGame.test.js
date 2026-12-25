@@ -44,7 +44,7 @@ const join = (client, gameCode) => client.socket.emit('join-room', { gameCode, u
 
 const play = async (names, { twist = null, strokeMs = 20000, settings = { surpriseMode: twist !== null } } = {}) => {
   game = gameServer.createGameServer({
-    disconnectGraceMs: GRACE_MS, emptyRoomTtlMs: GRACE_MS, log: () => {}, sketch: { strokeMs, pickTwist: () => twist }
+    disconnectGraceMs: GRACE_MS, emptyRoomTtlMs: GRACE_MS, log: () => {}, strokeMs, pickTwist: () => twist
   });
   await new Promise(resolve => game.server.listen(0, resolve));
   clients = [];
@@ -59,14 +59,14 @@ const play = async (names, { twist = null, strokeMs = 20000, settings = { surpri
   return { players, host, code, room: game.rooms.get(code) };
 };
 
-const drawerOf = ({ room, players }) => players.find(p => p.id === room.game.sketch.drawerId);
+const drawerOf = ({ room, players }) => players.find(p => p.id === room.game.turns.currentId);
 const draw = (player, points = LONG) => {
   player.socket.emit('ink', { type: 'start', p: points.slice(0, 2) });
   player.socket.emit('ink', { type: 'more', p: points.slice(2) });
   player.socket.emit('end-stroke', {});
 };
 const everyoneDraws = async (ctx) => {
-  while (ctx.room.game.phase === 'DRAWING') {
+  while (ctx.room.game.phase === 'TURNS') {
     const drawer = drawerOf(ctx);
     draw(drawer);
     await until(() => drawerOf(ctx) !== drawer);
@@ -104,8 +104,8 @@ test('one stroke each, a vote, one more stroke each, until the blank is found', 
   assert.equal(ctx.host.state.game.roundResult.eliminatedName, out.user.name);
 
   ctx.host.socket.emit('next-round', {});
-  await until(() => ctx.host.state.game.phase === 'DRAWING');
-  assert.ok(![ctx.room.game.sketch.drawerId, ...ctx.room.game.sketch.queue].includes(out.id), 'who is out does not draw');
+  await until(() => ctx.host.state.game.phase === 'TURNS');
+  assert.ok(![ctx.room.game.turns.currentId, ...ctx.room.game.turns.queue].includes(out.id), 'who is out does not draw');
   await everyoneDraws(ctx);
   assert.equal(ctx.room.game.sketch.strokes.length, 9, 'the same picture goes on');
 
@@ -189,21 +189,21 @@ test('only the drawer can draw, one stroke, in their own colour, and voting wait
   drawer.socket.emit('ink', { type: 'start', p: [1, 1] });
   await until(() => other.strokes.length > 0);
   await new Promise(resolve => setTimeout(resolve, 50));
-  const { sketch, votes, phase } = ctx.room.game;
+  const { sketch, turns, votes, phase } = ctx.room.game;
   assert.deepEqual(sketch.strokes, [{ c: sketch.colors[drawer.id], w: 1, p: [0, 1000] }]);
-  assert.equal(sketch.drawerId, drawer.id);
+  assert.equal(turns.currentId, drawer.id);
   assert.equal(votes.size, 0);
-  assert.equal(phase, 'DRAWING');
+  assert.equal(phase, 'TURNS');
 });
 
 test('a slip of the finger does not use up the turn', async () => {
   const ctx = await play(['a', 'b', 'c']);
   const drawer = drawerOf(ctx);
-  const { attempt } = drawer.state.game.sketch;
+  const { attempt } = drawer.state.game.turns;
   draw(drawer, [100, 100, 105, 105]);
   await until(() => drawer.state.game.sketch.isRetry);
-  assert.ok(drawer.state.game.sketch.attempt > attempt, 'the phone must know that it may draw again');
-  assert.equal(drawer.state.game.sketch.drawerId, drawer.id);
+  assert.ok(drawer.state.game.turns.attempt > attempt, 'the phone must know that it may draw again');
+  assert.equal(drawer.state.game.turns.currentId, drawer.id);
   assert.ok(ctx.players.every(p => p.strokes.length === 0));
   draw(drawer);
   await until(() => drawerOf(ctx) !== drawer);
@@ -233,7 +233,7 @@ test('the drawer leaving hands the pen on', async () => {
   await until(() => drawerOf(ctx) && drawerOf(ctx) !== drawer);
   const rest = { ...ctx, players: ctx.players.filter(p => p !== drawer) };
   await everyoneDraws(rest);
-  assert.ok(!ctx.room.game.sketch.queue.includes(drawer.id));
+  assert.ok(!ctx.room.game.turns.queue.includes(drawer.id));
 });
 
 test('the game ends when the blank leaves, and no clock keeps running', async () => {
@@ -242,11 +242,11 @@ test('the game ends when the blank leaves, and no clock keeps running', async ()
   const rest = ctx.players.filter(p => p !== blank);
   blank.socket.emit('leave-room', blank.user);
   await until(() => rest.every(p => p.state.gameState === 'GAME_OVER'));
-  const { attempt } = ctx.room.game.sketch;
+  const { attempt } = ctx.room.game.turns;
   rest.forEach(p => draw(p));
   await new Promise(resolve => setTimeout(resolve, STROKE_MS * 1.5));
   assert.equal(ctx.room.gameState, 'GAME_OVER');
-  assert.equal(ctx.room.game.sketch.attempt, attempt);
+  assert.equal(ctx.room.game.turns.attempt, attempt);
 });
 
 test('whoever reconnects or joins late sees the whole picture', async () => {
